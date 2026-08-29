@@ -83,7 +83,7 @@
       ],
       "status": true,
       "featured": true,
-      "releasedAt": "2026/08/18"
+      "releasedAt": "2026/08/29"
     },
     {
       "id": "cover_generator",
@@ -97,7 +97,7 @@
         "flutter"
       ],
       "status": true,
-      "featured": true,
+      "featured": false,
       "releasedAt": "2026/07/03"
     },
     {
@@ -112,7 +112,7 @@
         "flutter"
       ],
       "status": true,
-      "featured": true,
+      "featured": false,
       "releasedAt": "2025/07/06"
     }
   ]
