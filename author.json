@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0.0",
+  "updatedAt": "2026-08-29",
+  "author": {
+    "id": "jingluoguo",
+    "name": "Jingluo Guo",
+    "bio": "专注 Flutter、移动端与跨平台应用开发。",
+    "avatar": "https://github.com/jingluoguo.png",
+    "links": [
+      {
+        "label": "GitHub",
+        "url": "https://github.com/jingluoguo"
+      },
+      {
+        "label": "CSDN",
+        "url": "https://blog.csdn.net/qq_38779672"
+      },
+      {
+        "label": "Email",
+        "url": "mailto:jingluoguo@163.com"
+      }
+    ]
+  },
+  "tags": [
+    {
+      "id": "app",
+      "name": "App",
+      "color": "#0F766E"
+    },
+    {
+      "id": "plugin",
+      "name": "Plugin",
+      "color": "#7C3AED"
+    },
+    {
+      "id": "ios",
+      "name": "iOS",
+      "color": "#000000"
+    },
+    {
+      "id": "android",
+      "name": "Android",
+      "color": "#3DDC84"
+    },
+    {
+      "id": "web",
+      "name": "Web",
+      "color": "#4285F4"
+    }
+  ],
+  "works": [
+    {
+      "id": "nebula_ai",
+      "type": "app",
+      "title": "星云记",
+      "description": "把人与事，收纳成你自己的宇宙。",
+      "links": "https://apps.apple.com/us/app/星云记/id6763349316",
+      "cover": "https://raw.githubusercontent.com/jingluoguo/jingluo_web/master/assets/images/logo/nebula_ai.png",
+      "tags": [
+        "ios",
+        "android"
+      ],
+      "status": true,
+      "featured": true,
+      "releasedAt": "2026/08/18"
+    }
+  ]
+}
