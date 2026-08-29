@@ -33,6 +33,11 @@
       "color": "#7C3AED"
     },
     {
+      "id": "flutter",
+      "name": "Flutter",
+      "color": "#99FFFF"
+    },
+    {
       "id": "ios",
       "name": "iOS",
       "color": "#000000"
@@ -52,6 +57,7 @@
     {
       "id": "nebula_ai",
       "type": "app",
+      "version": "v1.0.9",
       "title": "星云记",
       "description": "把人与事，收纳成你自己的宇宙。",
       "link": "https://apps.apple.com/us/app/星云记/id6763349316",
@@ -63,6 +69,51 @@
       "status": true,
       "featured": true,
       "releasedAt": "2026/08/18"
+    },
+    {
+      "id": "lively-mascot",
+      "type": "plugin",
+      "version": "v0.2.0",
+      "title": "lively-mascot",
+      "description": "Universal animated mascot engine — status emotions, multi-character, pure SVG, zero dependencies, drop-in.",
+      "link": "https://github.com/jingluoguo/lively-mascot",
+      "cover": "https://raw.githubusercontent.com/jingluoguo/jingluo_web/master/assets/images/logo/lively-mascot.png",
+      "tags": [
+        "web"
+      ],
+      "status": true,
+      "featured": true,
+      "releasedAt": "2026/08/18"
+    },
+    {
+      "id": "cover_generator",
+      "type": "plugin",
+      "version": "v1.0.1",
+      "title": "cover_generator",
+      "description": "一个 Flutter 包，用于生成应用商店封面图（App Store、Play Store 等）。",
+      "link": "https://pub.dev/packages/cover_generator",
+      "cover": "https://pub.dev/static/hash-9s6qvf3b/img/pub-dev-logo.svg",
+      "tags": [
+        "flutter"
+      ],
+      "status": true,
+      "featured": true,
+      "releasedAt": "2026/07/03"
+    },
+    {
+      "id": "staggered_reorderable",
+      "type": "plugin",
+      "version": "v0.0.14",
+      "title": "staggered_reorderable",
+      "description": "可拖拽的不规则瀑布流排序。",
+      "link": "https://pub.dev/packages/staggered_reorderable",
+      "cover": "https://pub.dev/static/hash-9s6qvf3b/img/pub-dev-logo.svg",
+      "tags": [
+        "flutter"
+      ],
+      "status": true,
+      "featured": true,
+      "releasedAt": "2025/07/06"
     }
   ]
 }
