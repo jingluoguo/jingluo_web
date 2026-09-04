@@ -73,7 +73,7 @@
     {
       "id": "lively-mascot",
       "type": "plugin",
-      "version": "v0.2.0",
+      "version": "v0.3.0",
       "title": "lively-mascot",
       "description": "Universal animated mascot engine — status emotions, multi-character, pure SVG, zero dependencies, drop-in.",
       "link": "https://github.com/jingluoguo/lively-mascot",
@@ -83,7 +83,7 @@
       ],
       "status": true,
       "featured": true,
-      "releasedAt": "2026/08/29"
+      "releasedAt": "2026/09/04"
     },
     {
       "id": "cover_generator",
