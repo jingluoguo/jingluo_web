@@ -98,7 +98,7 @@
     {
       "id": "desktop-mascot",
       "type": "app",
-      "version": "v0.1.0",
+      "version": "v0.2.0",
       "title": "Desktop Mascot",
       "description": "一个运行在桌面角落的轻量互动宠物。",
       "link": "https://github.com/jingluoguo/desktop-mascot",
