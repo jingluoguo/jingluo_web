@@ -102,7 +102,7 @@
       "title": "Desktop Mascot",
       "description": "一个运行在桌面角落的轻量互动宠物。",
       "link": "https://github.com/jingluoguo/desktop-mascot",
-      "cover": "https://raw.githubusercontent.com/jingluoguo/desktop-mascot/main/src-tauri/icons/desktop-mascot-logo.svg",
+      "cover": "https://raw.githubusercontent.com/jingluoguo/desktop-mascot/main/src-tauri/icons/desktop-mascot.png.png",
       "tags": [
         "windows",
         "mac"
