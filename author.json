@@ -1,6 +1,6 @@
 {
   "schemaVersion": "1.0.0",
-  "updatedAt": "2026-08-29",
+  "updatedAt": "2026-09-07",
   "author": {
     "id": "jingluoguo",
     "name": "Jingluo Guo",
@@ -51,6 +51,16 @@
       "id": "web",
       "name": "Web",
       "color": "#4285F4"
+    },
+    {
+      "id": "windows",
+      "name": "Windows",
+      "color": "#0078D4"
+    },
+    {
+      "id": "mac",
+      "name": "Mac",
+      "color": "#555555"
     }
   ],
   "works": [
@@ -84,6 +94,22 @@
       "status": true,
       "featured": true,
       "releasedAt": "2026/09/04"
+    },
+    {
+      "id": "desktop-mascot",
+      "type": "app",
+      "version": "v0.1.0",
+      "title": "Desktop Mascot",
+      "description": "一个运行在桌面角落的轻量互动宠物。",
+      "link": "https://github.com/jingluoguo/desktop-mascot",
+      "cover": "https://raw.githubusercontent.com/jingluoguo/desktop-mascot/main/src-tauri/icons/desktop-mascot-logo.svg",
+      "tags": [
+        "windows",
+        "mac"
+      ],
+      "status": true,
+      "featured": false,
+      "releasedAt": "2026/09/07"
     },
     {
       "id": "cover_generator",
