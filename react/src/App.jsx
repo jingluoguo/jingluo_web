@@ -8,9 +8,8 @@ const APP_VERSION = RAW_VERSION.startsWith('v') ? RAW_VERSION : `v${RAW_VERSION}
 const TABS = [
   { key: 'home', label: 'Home', num: '01' },
   { key: 'about', label: 'About', num: '02' },
-  { key: 'articles', label: 'Writing', num: '03' },
-  { key: 'projects', label: 'Work', num: '04' },
-  { key: 'contact', label: 'Contact', num: '05' },
+  { key: 'projects', label: 'Work', num: '03' },
+  { key: 'articles', label: 'Writing', num: '04' },
 ]
 
 function useHashTab() {
@@ -24,10 +23,18 @@ function useHashTab() {
     window.addEventListener('hashchange', onHash)
     return () => window.removeEventListener('hashchange', onHash)
   }, [])
-  const go = (key) => {
+  const go = (key, anchor) => {
     window.location.hash = key
     setTab(key)
-    window.scrollTo({ top: 0, behavior: 'smooth' })
+    if (anchor) {
+      setTimeout(() => {
+        const el = document.getElementById(anchor)
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        else window.scrollTo({ top: 0, behavior: 'smooth' })
+      }, 60)
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
   }
   return [tab, go]
 }
@@ -107,12 +114,15 @@ function Header({ active, onChange, theme, onToggle }) {
 }
 
 /* ---------------- Shared ---------------- */
-function SectionTitle({ index, eyebrow, title }) {
+function SectionTitle({ index, eyebrow, title, count, countLabel }) {
   return (
     <div className="section-title">
       <span className="section-index">{index}</span>
       <div>
-        <p className="eyebrow">{eyebrow}</p>
+        <p className="eyebrow">
+          {eyebrow}
+          {count != null && <span className="section-count">· {String(count).padStart(2, '0')} {countLabel}</span>}
+        </p>
         <h1 className="section-h1">{title}</h1>
       </div>
     </div>
@@ -177,13 +187,12 @@ function HomePage({ onChange }) {
           <button className="btn-primary" onClick={() => onChange('projects')}>
             查看作品 <span aria-hidden>→</span>
           </button>
-          <button className="btn-ghost" onClick={() => onChange('contact')}>
+          <button className="btn-ghost" onClick={() => onChange('about', 'contact')}>
             联系我 <span aria-hidden>↗</span>
           </button>
         </div>
       </div>
       <HomeVisual />
-      <div className="home-scroll">SCROLL TO EXPLORE</div>
     </section>
   )
 }
@@ -198,7 +207,7 @@ function AboutPage() {
           <p className="about-statement">
             我用代码把想法变成<span className="hl">真实可用的产品</span>。
           </p>
-          <p className="about-text">{author.bio} 热衷于打磨细节，追求简洁、流畅、有温度的用户体验。</p>
+          <p className="about-text">拥有 5+ 年开发经验，{author.bio}热衷于打磨细节，追求简洁、流畅、有温度的用户体验。</p>
         </div>
         <div className="about-skills">
           {skillGroups.map((group) => (
@@ -213,10 +222,21 @@ function AboutPage() {
           ))}
         </div>
       </div>
-      <div className="stat-row">
-        <div className="stat"><strong>5+</strong><span>年开发经验</span></div>
-        <div className="stat"><strong>{works.length}</strong><span>开源作品</span></div>
-        <div className="stat"><strong>{articles.length}</strong><span>技术文章</span></div>
+      <div className="about-contact" id="contact">
+        <div className="about-contact-intro">
+          <p className="eyebrow">CONTACT</p>
+          <h2 className="about-contact-title">聊聊吧。</h2>
+          <p className="about-contact-lead">有想法、有合作，或只是想打个招呼 —— 随时找我。</p>
+        </div>
+        <div className="contact-list">
+          {author.links.map((l) => (
+            <a key={l.label} className="contact-row" href={l.url} target="_blank" rel="noreferrer">
+              <span className="contact-label">{l.label}</span>
+              <span className="contact-value">{l.url.replace(/^mailto:/, '')}</span>
+              <span className="contact-arrow" aria-hidden>↗</span>
+            </a>
+          ))}
+        </div>
       </div>
     </section>
   )
@@ -226,7 +246,7 @@ function AboutPage() {
 function ArticlesPage() {
   return (
     <section className="page inner-page">
-      <SectionTitle index="03" eyebrow="WRITING" title="文字记录。" />
+      <SectionTitle index="04" eyebrow="WRITING" title="文字记录。" count={articles.length} countLabel="NOTES" />
       <div className="article-list">
         {articles.map((a) => (
           <a key={a.id} className="article-row" href={a.link} target="_blank" rel="noreferrer">
@@ -246,7 +266,7 @@ function ArticlesPage() {
 function ProjectsPage() {
   return (
     <section className="page inner-page">
-      <SectionTitle index="04" eyebrow="SELECTED WORK" title="一些作品。" />
+      <SectionTitle index="03" eyebrow="SELECTED WORK" title="一些作品。" count={works.filter((w) => w.status).length} countLabel="WORKS" />
       <div className="work-grid">
         {works.filter((w) => w.status).map((w, i) => (
           <a key={w.id} className="work-card" href={w.link} target="_blank" rel="noreferrer">
@@ -272,31 +292,11 @@ function ProjectsPage() {
   )
 }
 
-/* ---------------- Contact ---------------- */
-function ContactPage() {
-  return (
-    <section className="page inner-page">
-      <SectionTitle index="05" eyebrow="CONTACT" title="聊聊吧。" />
-      <p className="contact-lead">有想法、有合作，或者只是想打个招呼 —— 随时找我。</p>
-      <div className="contact-list">
-        {author.links.map((l) => (
-          <a key={l.label} className="contact-row" href={l.url} target="_blank" rel="noreferrer">
-            <span className="contact-label">{l.label}</span>
-            <span className="contact-value">{l.url.replace(/^mailto:/, '')}</span>
-            <span className="contact-arrow" aria-hidden>↗</span>
-          </a>
-        ))}
-      </div>
-    </section>
-  )
-}
-
 const PAGES = {
   home: HomePage,
   about: AboutPage,
   articles: ArticlesPage,
   projects: ProjectsPage,
-  contact: ContactPage,
 }
 
 function useTheme() {
@@ -328,7 +328,12 @@ export default function App() {
       </main>
       <footer className="site-footer">
         <span>© {new Date().getFullYear()} {author.name}</span>
-        <span>{APP_VERSION}</span>
+        <span className="footer-right">
+          <span>{APP_VERSION}</span>
+          <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="回到顶部">
+            回到顶部 ↑
+          </button>
+        </span>
       </footer>
     </div>
   )
