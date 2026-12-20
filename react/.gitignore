@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vite/
+
+# 由 npm run sync 从根目录 author.json 生成，无需入库
+src/author.json
+
+*.log
+.DS_Store

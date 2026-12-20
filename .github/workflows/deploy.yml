@@ -1,0 +1,81 @@
+name: Deploy React to GitHub Pages
+
+# 仅在推送 v* 标签时部署，普通 commit 不会影响线上页面。
+# 用法：git tag v1.0.0 && git push origin v1.0.0
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: '手动指定版本号（如 v1.0.0）'
+        required: false
+        default: 'manual'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-deploy
+  cancel-in-progress: true
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: react/package-lock.json
+
+      - name: Resolve version
+        id: version
+        run: |
+          if [ -n "${{ github.event.inputs.version }}" ]; then
+            echo "value=${{ github.event.inputs.version }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "value=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install dependencies
+        working-directory: react
+        run: npm ci
+
+      - name: Build
+        working-directory: react
+        env:
+          VITE_APP_VERSION: ${{ steps.version.outputs.value }}
+        run: npm run build
+
+      # 把当前版本额外存一份到 versions/<tag>/，实现按标签归档历史版本。
+      # 相对 base 让同一份产物在任意子路径下都能正常加载。
+      - name: Snapshot this version
+        working-directory: react
+        run: |
+          VERSION="${{ steps.version.outputs.value }}"
+          mkdir -p "dist/versions/$VERSION"
+          # 只复制 dist 顶层条目并排除 versions 自身，避免目录自递归
+          find dist -mindepth 1 -maxdepth 1 ! -name versions -exec cp -R {} "dist/versions/$VERSION/" \;
+
+      - name: Add CNAME (optional)
+        working-directory: react/dist
+        run: |
+          if [ -n "${CNAME:-}" ]; then echo "$CNAME" > CNAME; fi
+        env:
+          CNAME: ${{ vars.PAGES_CNAME }}
+
+      - name: Deploy to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: react/dist
+          publish_branch: gh-pages
+          commit_message: 'deploy ${{ steps.version.outputs.value }}'
+          # 保留历史版本快照目录
+          keep_files: true
