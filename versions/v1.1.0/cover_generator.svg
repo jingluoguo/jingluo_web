@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a1040"/>
+      <stop offset="1" stop-color="#0e0c36"/>
+    </linearGradient>
+    <linearGradient id="art" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7c3aed"/>
+      <stop offset="0.5" stop-color="#0090ff"/>
+      <stop offset="1" stop-color="#30a46c"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg)"/>
+  <!-- 桌面画布 -->
+  <rect x="70" y="34" width="260" height="150" rx="10" fill="#ffffff" opacity="0.06" stroke="#ffffff" stroke-opacity="0.12"/>
+  <!-- 手机框 1 -->
+  <rect x="96" y="52" width="86" height="118" rx="14" fill="#04021f" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2"/>
+  <rect x="102" y="58" width="74" height="106" rx="10" fill="#fff"/>
+  <rect x="106" y="62" width="66" height="66" rx="6" fill="url(#art)"/>
+  <circle cx="139" cy="95" r="14" fill="#ffffff" opacity="0.9"/>
+  <rect x="108" y="136" width="44" height="6" rx="3" fill="#1a1040" opacity="0.8"/>
+  <rect x="108" y="147" width="30" height="4" rx="2" fill="#9aa0b5"/>
+  <!-- 手机框 2 -->
+  <rect x="218" y="52" width="86" height="118" rx="14" fill="#04021f" stroke="#ffffff" stroke-opacity="0.25" stroke-width="2"/>
+  <rect x="224" y="58" width="74" height="106" rx="10" fill="#fff"/>
+  <circle cx="261" cy="96" r="34" fill="url(#art)"/>
+  <rect x="232" y="140" width="58" height="6" rx="3" fill="#1a1040" opacity="0.8"/>
+  <!-- 生成按钮 -->
+  <circle cx="200" cy="196" r="18" fill="#e5484d"/>
+  <path d="M192 196l5 5 11-11" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="200" y="230" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="15" fill="#b7b7c3" letter-spacing="1">cover_generator</text>
+</svg>
