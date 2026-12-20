@@ -6,11 +6,13 @@ export const tags = authorData.tags
 export const works = authorData.works
 
 // 封面图：优先用本地已打包的资源，保证离线与加载速度；
-// author.json 中的 cover 作为远端兜底（pub.dev 等外部作品）。
+// author.json 中的 cover 作为远端兜底。
 const localCovers = {
   nebula_ai: 'nebula_ai.png',
   'lively-mascot': 'lively-mascot.png',
   'desktop-mascot': 'desktop-mascot.png',
+  cover_generator: 'cover_generator.svg',
+  staggered_reorderable: 'staggered_reorderable.svg',
 }
 
 const withBase = (p) => `${import.meta.env.BASE_URL}${p}`
@@ -21,19 +23,60 @@ export function coverOf(work) {
   return work.cover
 }
 
-// 文章数据（沿用原 Flutter 项目的 StaticData.articles）
+// 文章 / 技术笔记。link 均为真实存在的地址，避免死链。
 export const articles = [
   {
     id: 0,
     name: 'iOS 蓝牙 4.0 开发基本使用',
     link: 'https://giddy-land-a84.notion.site/iOS-4-0-d7b5b3becff343d587b47d126dd47639?pvs=4',
-    tag: 'flutter',
-    author: 'JingluoGuo',
+    tag: 'ios',
     date: '2023-09-26',
+  },
+  {
+    id: 1,
+    name: 'lively-mascot：纯 SVG 动效引擎的设计与实现',
+    link: 'https://github.com/jingluoguo/lively-mascot',
+    tag: 'web',
+    date: '2026-09-04',
+  },
+  {
+    id: 2,
+    name: 'cover_generator：一键生成应用商店封面图',
+    link: 'https://pub.dev/packages/cover_generator',
+    tag: 'flutter',
+    date: '2026-07-03',
+  },
+  {
+    id: 3,
+    name: 'staggered_reorderable：不规则瀑布流拖拽排序',
+    link: 'https://pub.dev/packages/staggered_reorderable',
+    tag: 'flutter',
+    date: '2025-07-06',
+  },
+  {
+    id: 4,
+    name: '用 Tauri + React 打造跨平台桌面宠物',
+    link: 'https://github.com/jingluoguo/desktop-mascot',
+    tag: 'mac',
+    date: '2026-09-07',
   },
 ]
 
-// 技能标签（沿用原 About 页）
-export const skills = ['Flutter', 'Python', 'Swift']
+// 技能分组展示
+export const skillGroups = [
+  { name: '语言', items: ['Dart', 'Swift', 'Python', 'Kotlin', 'TypeScript'] },
+  { name: '框架', items: ['Flutter', 'React', 'Tauri'] },
+  { name: '平台', items: ['iOS', 'Android', 'Web', 'macOS', 'Windows'] },
+]
 
-export const skillColors = ['#e5484d', '#30a46c', '#0090ff']
+export const skillColors = [
+  '#e5484d', '#30a46c', '#0090ff', '#7c3aed', '#f5a524', '#0f766e', '#3ddc84', '#4285f4',
+]
+
+export function tagColor(id) {
+  return tags.find((t) => t.id === id)?.color || '#888'
+}
+
+export function tagName(id) {
+  return tags.find((t) => t.id === id)?.name || id
+}

@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react'
-import { author, works, tags, articles, skills, skillColors, coverOf } from './data.js'
+import { author, works, articles, skillGroups, coverOf, tagColor, tagName } from './data.js'
 
 const BASE = import.meta.env.BASE_URL
 const RAW_VERSION = import.meta.env.VITE_APP_VERSION || 'dev'
 const APP_VERSION = RAW_VERSION.startsWith('v') ? RAW_VERSION : `v${RAW_VERSION}`
 
 const TABS = [
-  { key: 'home', label: 'Home', icon: '⌂' },
-  { key: 'about', label: 'About', icon: '◉' },
-  { key: 'articles', label: 'Articles', icon: '▤' },
-  { key: 'projects', label: 'Projects', icon: '⌘' },
-  { key: 'contact', label: 'Contact', icon: '✉' },
+  { key: 'home', label: 'Home', num: '01' },
+  { key: 'about', label: 'About', num: '02' },
+  { key: 'articles', label: 'Writing', num: '03' },
+  { key: 'projects', label: 'Work', num: '04' },
+  { key: 'contact', label: 'Contact', num: '05' },
 ]
 
 function useHashTab() {
@@ -27,184 +27,243 @@ function useHashTab() {
   const go = (key) => {
     window.location.hash = key
     setTab(key)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
   }
   return [tab, go]
 }
 
-/* ---------------- Top navigation (wide screen) ---------------- */
-function TopNav({ active, onChange }) {
-  const index = TABS.findIndex((t) => t.key === active)
+/* ---------------- Theme toggle ---------------- */
+function ThemeToggle({ theme, onToggle }) {
+  const dark = theme === 'dark'
+  const label = dark ? '切换到浅色模式' : '切换到深色模式'
   return (
-    <nav className="top-nav" aria-label="主导航">
-      <div className="top-nav-inner">
-        <div className="nav-items">
+    <button className="theme-toggle" onClick={onToggle} aria-label={label} title={label}>
+      {dark ? (
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+        </svg>
+      ) : (
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      )}
+    </button>
+  )
+}
+
+/* ---------------- Header / navigation ---------------- */
+function Header({ active, onChange, theme, onToggle }) {
+  const [open, setOpen] = useState(false)
+  const go = (key) => { onChange(key); setOpen(false) }
+
+  return (
+    <header className="site-header">
+      <button className="brand" onClick={() => go('home')} aria-label="回到首页">
+        <img className="brand-avatar" src={`${BASE}avatar.jpg`} alt={author.name} />
+        <span className="brand-name">{author.name}</span>
+      </button>
+      <div className="header-right">
+        <nav className="nav" aria-label="主导航">
           {TABS.map((t) => (
             <button
               key={t.key}
-              className={`nav-item ${t.key === active ? 'active' : ''}`}
-              onClick={() => onChange(t.key)}
+              className={`nav-link ${t.key === active ? 'active' : ''}`}
+              onClick={() => go(t.key)}
             >
               {t.label}
             </button>
           ))}
-          <span
-            className="nav-underline"
-            style={{ transform: `translateX(${index * 100}%)` }}
-          />
-        </div>
-      </div>
-    </nav>
-  )
-}
-
-/* ---------------- Bottom navigation (narrow screen) ---------------- */
-function BottomNav({ active, onChange }) {
-  return (
-    <nav className="bottom-nav" aria-label="主导航">
-      {TABS.map((t) => (
+        </nav>
+        <ThemeToggle theme={theme} onToggle={onToggle} />
         <button
-          key={t.key}
-          className={`bottom-item ${t.key === active ? 'active' : ''}`}
-          onClick={() => onChange(t.key)}
+          className={`menu-toggle ${open ? 'open' : ''}`}
+          onClick={() => setOpen((o) => !o)}
+          aria-label={open ? '关闭菜单' : '打开菜单'}
+          aria-expanded={open}
         >
-          <span className="bottom-icon">{t.icon}</span>
-          <span className="bottom-label">{t.label}</span>
+          <span /><span />
         </button>
-      ))}
-    </nav>
+      </div>
+
+      <div className={`mobile-menu ${open ? 'open' : ''}`} aria-hidden={!open}>
+        <nav aria-label="移动端导航">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              className={`mobile-menu-item ${t.key === active ? 'active' : ''}`}
+              onClick={() => go(t.key)}
+              tabIndex={open ? 0 : -1}
+            >
+              <span className="mobile-menu-num">{t.num}</span>
+              <span className="mobile-menu-label">{t.label}</span>
+              <span className="mobile-menu-arrow" aria-hidden>↗</span>
+            </button>
+          ))}
+        </nav>
+      </div>
+    </header>
   )
 }
 
-/* ---------------- Pages ---------------- */
-function SocialIcons() {
+/* ---------------- Shared ---------------- */
+function SectionTitle({ index, eyebrow, title }) {
   return (
-    <div className="social-icons">
-      <a href={author.links.find((l) => l.label === 'GitHub')?.url} target="_blank" rel="noreferrer" aria-label="GitHub">
-        <img src={`${BASE}github.webp`} alt="GitHub" />
-      </a>
-      <a href={author.links.find((l) => l.label === 'CSDN')?.url} target="_blank" rel="noreferrer" aria-label="CSDN">
-        <img src={`${BASE}csdn.webp`} alt="CSDN" />
-      </a>
+    <div className="section-title">
+      <span className="section-index">{index}</span>
+      <div>
+        <p className="eyebrow">{eyebrow}</p>
+        <h1 className="section-h1">{title}</h1>
+      </div>
     </div>
   )
 }
 
-function HomePage() {
+/* ---------------- Home visual (abstract orbit) ---------------- */
+function HomeVisual() {
   return (
-    <section className="page home-page">
-      <div className="home-inner">
-        <div className="home-text">
-          <p className="muted hello">Hello, I am</p>
-          <h1 className="name">Jingluo<br />Guo</h1>
-          <p className="role">Flutter Software Engineer</p>
-          <div className="find-me">
-            <p className="muted small">Find me on</p>
-            <SocialIcons />
-          </div>
-        </div>
-        <div className="home-avatar-wrap">
-          <img className="home-avatar" src={`${BASE}avatar.jpg`} alt="Jingluo Guo" />
+    <div className="home-visual" aria-hidden="true">
+      <svg viewBox="0 0 500 500" className="orbit-svg">
+        <defs>
+          <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" className="glow-core-a" />
+            <stop offset="55%" className="glow-core-b" />
+            <stop offset="100%" className="glow-core-c" />
+          </radialGradient>
+          <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" className="ring-a" />
+            <stop offset="100%" className="ring-b" />
+          </linearGradient>
+        </defs>
+
+        <circle cx="250" cy="250" r="150" fill="url(#coreGlow)" />
+
+        <g className="orbit-spin-slow">
+          <ellipse cx="250" cy="250" rx="205" ry="88" fill="none" stroke="url(#ringGrad)" strokeWidth="1.5" transform="rotate(-24 250 250)" />
+          <circle cx="431" cy="167" r="6" className="orbit-node" />
+        </g>
+        <g className="orbit-spin-rev">
+          <ellipse cx="250" cy="250" rx="205" ry="118" fill="none" stroke="url(#ringGrad)" strokeWidth="1" transform="rotate(38 250 250)" opacity="0.65" />
+          <circle cx="90" cy="330" r="4.5" className="orbit-node-2" />
+        </g>
+        <g className="orbit-spin-slow">
+          <ellipse cx="250" cy="250" rx="120" ry="120" fill="none" stroke="url(#ringGrad)" strokeWidth="1" opacity="0.35" />
+          <circle cx="250" cy="130" r="3.5" className="orbit-node" />
+        </g>
+
+        <circle cx="250" cy="250" r="92" className="core-disc" />
+        <circle cx="250" cy="250" r="92" fill="none" stroke="url(#ringGrad)" strokeWidth="1.5" />
+        <text x="250" y="259" textAnchor="middle" className="core-code">&lt;/&gt;</text>
+      </svg>
+    </div>
+  )
+}
+
+/* ---------------- Home ---------------- */
+function HomePage({ onChange }) {
+  return (
+    <section className="page home">
+      <div className="home-bg" style={{ backgroundImage: `url(${BASE}hero-bg.webp)` }} />
+      <div className="home-content">
+        <p className="home-eyebrow">PORTFOLIO / 2026</p>
+        <h1 className="home-title">
+          Building things<br />
+          for the <em>web</em> &amp; beyond.
+        </h1>
+        <p className="home-sub">
+          我是 <strong>{author.name}</strong>，一名专注 Flutter、移动端与跨平台应用开发的工程师。
+        </p>
+        <div className="home-actions">
+          <button className="btn-primary" onClick={() => onChange('projects')}>
+            查看作品 <span aria-hidden>→</span>
+          </button>
+          <button className="btn-ghost" onClick={() => onChange('contact')}>
+            联系我 <span aria-hidden>↗</span>
+          </button>
         </div>
       </div>
+      <HomeVisual />
+      <div className="home-scroll">SCROLL TO EXPLORE</div>
     </section>
   )
 }
 
+/* ---------------- About ---------------- */
 function AboutPage() {
   return (
-    <section className="page about-page">
-      <div className="about-inner">
-        <p className="muted hello">Hello, I'm</p>
-        <h2 className="name">Jingluo Guo</h2>
-        <p className="role">Flutter Software Engineer</p>
-        <p className="about-bio">{author.bio}</p>
-        <div className="skills">
-          {skills.map((s, i) => (
-            <span
-              key={s}
-              className="skill-card"
-              style={{ background: skillColors[i % skillColors.length] }}
-            >
-              {s}
-            </span>
-          ))}
+    <section className="page inner-page">
+      <SectionTitle index="02" eyebrow="ABOUT ME" title="你好，我是 Jingluo。" />
+      <div className="about-layout">
+        <div className="about-lead">
+          <p className="about-statement">
+            我用代码把想法变成<span className="hl">真实可用的产品</span>。
+          </p>
+          <p className="about-text">{author.bio} 热衷于打磨细节，追求简洁、流畅、有温度的用户体验。</p>
         </div>
-      </div>
-    </section>
-  )
-}
-
-function ArticlesPage() {
-  return (
-    <section className="page scroll-page">
-      <div className="page-heading">
-        <h2>Articles</h2>
-        <p className="muted small">技术记录与心得</p>
-      </div>
-      <div className="grid articles-grid">
-        {articles.map((a) => (
-          <a
-            key={a.id}
-            className="card article-card"
-            href={a.link}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <h3 className="card-title">{a.name}</h3>
-            <div className="card-cover">
-              <img src={`${BASE}avatar.jpg`} alt="" />
-              <span className="tag-badge">{a.tag}</span>
-            </div>
-            <span className="card-date">{a.date}</span>
-          </a>
-        ))}
-      </div>
-    </section>
-  )
-}
-
-function tagColor(id) {
-  return tags.find((t) => t.id === id)?.color || '#888'
-}
-
-function ProjectsPage() {
-  return (
-    <section className="page scroll-page">
-      <div className="page-heading">
-        <h2>Projects</h2>
-        <p className="muted small">开源项目与作品</p>
-      </div>
-      <div className="grid works-grid">
-        {works.filter((w) => w.status).map((w) => (
-          <a
-            key={w.id}
-            className="card work-card"
-            href={w.link}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <div className="work-cover">
-              <img src={coverOf(w)} alt={w.title} loading="lazy" />
-              {w.featured && <span className="featured-badge">Featured</span>}
-            </div>
-            <div className="work-body">
-              <div className="work-title-row">
-                <h3 className="card-title">{w.title}</h3>
-                <span className="version">{w.version}</span>
-              </div>
-              <p className="work-desc">{w.description}</p>
-              <div className="work-tags">
-                {w.tags.map((t) => (
-                  <span
-                    key={t}
-                    className="work-tag"
-                    style={{ '--tag-color': tagColor(t) }}
-                  >
-                    {tags.find((x) => x.id === t)?.name || t}
-                  </span>
+        <div className="about-skills">
+          {skillGroups.map((group) => (
+            <div className="skill-row" key={group.name}>
+              <span className="skill-label">{group.name}</span>
+              <div className="skill-chips">
+                {group.items.map((s) => (
+                  <span key={s} className="chip">{s}</span>
                 ))}
               </div>
-              <span className="card-date">{w.releasedAt}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="stat-row">
+        <div className="stat"><strong>5+</strong><span>年开发经验</span></div>
+        <div className="stat"><strong>{works.length}</strong><span>开源作品</span></div>
+        <div className="stat"><strong>{articles.length}</strong><span>技术文章</span></div>
+      </div>
+    </section>
+  )
+}
+
+/* ---------------- Writing / Articles ---------------- */
+function ArticlesPage() {
+  return (
+    <section className="page inner-page">
+      <SectionTitle index="03" eyebrow="WRITING" title="文字记录。" />
+      <div className="article-list">
+        {articles.map((a) => (
+          <a key={a.id} className="article-row" href={a.link} target="_blank" rel="noreferrer">
+            <span className="article-dot" style={{ background: tagColor(a.tag) }} />
+            <span className="article-title">{a.name}</span>
+            <span className="article-tag">{tagName(a.tag)}</span>
+            <span className="article-date">{a.date}</span>
+            <span className="article-arrow" aria-hidden>↗</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+/* ---------------- Work / Projects ---------------- */
+function ProjectsPage() {
+  return (
+    <section className="page inner-page">
+      <SectionTitle index="04" eyebrow="SELECTED WORK" title="一些作品。" />
+      <div className="work-grid">
+        {works.filter((w) => w.status).map((w, i) => (
+          <a key={w.id} className="work-card" href={w.link} target="_blank" rel="noreferrer">
+            <div className="work-media">
+              <img src={coverOf(w)} alt={w.title} loading="lazy" />
+              {w.featured && <span className="work-featured">精选</span>}
+            </div>
+            <div className="work-info">
+              <div className="work-head">
+                <h3>{w.title}</h3>
+                <span className="work-version">{w.version}</span>
+              </div>
+              <p className="work-desc">{w.description}</p>
+              <div className="work-meta">
+                <span className="work-tags">{w.tags.map(tagName).join(' · ')}</span>
+                <span className="work-date">{w.releasedAt}</span>
+              </div>
             </div>
           </a>
         ))}
@@ -213,21 +272,20 @@ function ProjectsPage() {
   )
 }
 
+/* ---------------- Contact ---------------- */
 function ContactPage() {
   return (
-    <section className="page contact-page">
-      <div className="about-inner">
-        <p className="muted hello">Get in touch</p>
-        <h2 className="name">Contact</h2>
-        <p className="role">欢迎交流与合作</p>
-        <div className="contact-links">
-          {author.links.map((l) => (
-            <a key={l.label} className="contact-link" href={l.url} target="_blank" rel="noreferrer">
-              <span>{l.label}</span>
-              <span className="arrow">↗</span>
-            </a>
-          ))}
-        </div>
+    <section className="page inner-page">
+      <SectionTitle index="05" eyebrow="CONTACT" title="聊聊吧。" />
+      <p className="contact-lead">有想法、有合作，或者只是想打个招呼 —— 随时找我。</p>
+      <div className="contact-list">
+        {author.links.map((l) => (
+          <a key={l.label} className="contact-row" href={l.url} target="_blank" rel="noreferrer">
+            <span className="contact-label">{l.label}</span>
+            <span className="contact-value">{l.url.replace(/^mailto:/, '')}</span>
+            <span className="contact-arrow" aria-hidden>↗</span>
+          </a>
+        ))}
       </div>
     </section>
   )
@@ -241,19 +299,36 @@ const PAGES = {
   contact: ContactPage,
 }
 
+function useTheme() {
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem('jingluo-theme')
+      if (saved === 'light' || saved === 'dark') return saved
+    } catch (e) { /* ignore */ }
+    return 'light'
+  })
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    try { localStorage.setItem('jingluo-theme', theme) } catch (e) { /* ignore */ }
+  }, [theme])
+  const toggle = () => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))
+  return [theme, toggle]
+}
+
 export default function App() {
   const [tab, go] = useHashTab()
+  const [theme, toggleTheme] = useTheme()
   const Page = PAGES[tab]
 
   return (
     <div className="app">
-      <TopNav active={tab} onChange={go} />
+      <Header active={tab} onChange={go} theme={theme} onToggle={toggleTheme} />
       <main className="content" key={tab}>
-        <Page />
+        <Page onChange={go} />
       </main>
-      <BottomNav active={tab} onChange={go} />
       <footer className="site-footer">
-        © {new Date().getFullYear()} {author.name} · {APP_VERSION}
+        <span>© {new Date().getFullYear()} {author.name}</span>
+        <span>{APP_VERSION}</span>
       </footer>
     </div>
   )

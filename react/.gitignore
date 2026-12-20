@@ -7,3 +7,6 @@ src/author.json
 
 *.log
 .DS_Store
+
+# 验收截图（临时文件，不入库）
+preview-*.png
