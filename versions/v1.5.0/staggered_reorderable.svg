@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 240" width="400" height="240">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0e0c36"/>
+      <stop offset="1" stop-color="#1a1040"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="240" fill="url(#bg)"/>
+  <!-- 瀑布流卡片：错落高度，体现不规则 -->
+  <g stroke="#ffffff" stroke-opacity="0.12">
+    <rect x="60" y="30" width="82" height="70" rx="8" fill="#7c3aed" fill-opacity="0.55"/>
+    <rect x="60" y="108" width="82" height="96" rx="8" fill="#0090ff" fill-opacity="0.45"/>
+    <rect x="156" y="30" width="82" height="104" rx="8" fill="#e5484d" fill-opacity="0.5"/>
+    <rect x="156" y="142" width="82" height="62" rx="8" fill="#30a46c" fill-opacity="0.5"/>
+    <rect x="252" y="30" width="82" height="82" rx="8" fill="#f5a524" fill-opacity="0.45"/>
+    <rect x="252" y="120" width="82" height="84" rx="8" fill="#0090ff" fill-opacity="0.4"/>
+  </g>
+  <!-- 被拖拽中的卡片（高亮 + 阴影 + 轻微旋转） -->
+  <g transform="rotate(-8 288 98)">
+    <rect x="246" y="62" width="84" height="72" rx="9" fill="#ffffff" fill-opacity="0.9" stroke="#e5484d" stroke-width="2"/>
+    <rect x="254" y="70" width="68" height="40" rx="5" fill="#e5484d" fill-opacity="0.35"/>
+    <rect x="254" y="116" width="44" height="5" rx="2.5" fill="#1a1040" opacity="0.7"/>
+    <!-- 拖拽手柄 -->
+    <g fill="#1a1040" opacity="0.75">
+      <circle cx="322" cy="74" r="2"/><circle cx="330" cy="74" r="2"/>
+      <circle cx="322" cy="82" r="2"/><circle cx="330" cy="82" r="2"/>
+      <circle cx="322" cy="90" r="2"/><circle cx="330" cy="90" r="2"/>
+    </g>
+  </g>
+  <!-- 移动箭头 -->
+  <path d="M200 152 q14 -20 28 0" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2" stroke-dasharray="4 4"/>
+  <text x="200" y="230" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="14" fill="#b7b7c3" letter-spacing="0.5">staggered_reorderable</text>
+</svg>
