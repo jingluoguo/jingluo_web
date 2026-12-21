@@ -144,26 +144,39 @@ function HomeVisual() {
             <stop offset="0%" className="ring-a" />
             <stop offset="100%" className="ring-b" />
           </linearGradient>
+          <path id="orbitPath1" d="M 437.28 166.62 A 205 88 -24 0 1 62.72 333.38 A 205 88 -24 0 1 437.28 166.62 Z" />
+          <path id="orbitPath2" d="M 411.54 376.21 A 205 118 38 0 1 88.46 123.79 A 205 118 38 0 1 411.54 376.21 Z" />
+          <path id="orbitPath3" d="M 370 250 A 120 120 0 0 1 130 250 A 120 120 0 0 1 370 250 Z" />
         </defs>
 
-        <circle cx="250" cy="250" r="150" fill="url(#coreGlow)" />
+        <circle cx="250" cy="250" r="150" fill="url(#coreGlow)" className="core-glow" />
 
-        <g className="orbit-spin-slow">
-          <ellipse cx="250" cy="250" rx="205" ry="88" fill="none" stroke="url(#ringGrad)" strokeWidth="1.5" transform="rotate(-24 250 250)" />
-          <circle cx="431" cy="167" r="6" className="orbit-node" />
-        </g>
-        <g className="orbit-spin-rev">
-          <ellipse cx="250" cy="250" rx="205" ry="118" fill="none" stroke="url(#ringGrad)" strokeWidth="1" transform="rotate(38 250 250)" opacity="0.65" />
-          <circle cx="90" cy="330" r="4.5" className="orbit-node-2" />
-        </g>
-        <g className="orbit-spin-slow">
-          <ellipse cx="250" cy="250" rx="120" ry="120" fill="none" stroke="url(#ringGrad)" strokeWidth="1" opacity="0.35" />
-          <circle cx="250" cy="130" r="3.5" className="orbit-node" />
+        <use href="#orbitPath1" className="orbit-ring orbit-ring-1" />
+        <g className="orbit-node-group node-blink">
+          <circle r="13" className="orbit-node-halo" />
+          <circle r="5.5" className="orbit-node" />
+          <animateMotion dur="16s" repeatCount="indefinite"><mpath href="#orbitPath1" /></animateMotion>
         </g>
 
-        <circle cx="250" cy="250" r="92" className="core-disc" />
-        <circle cx="250" cy="250" r="92" fill="none" stroke="url(#ringGrad)" strokeWidth="1.5" />
-        <text x="250" y="259" textAnchor="middle" className="core-code">&lt;/&gt;</text>
+        <use href="#orbitPath2" className="orbit-ring orbit-ring-2" />
+        <g className="orbit-node-group node-blink-slow">
+          <circle r="10" className="orbit-node-halo-2" />
+          <circle r="4" className="orbit-node-2" />
+          <animateMotion dur="24s" repeatCount="indefinite" begin="-9s"><mpath href="#orbitPath2" /></animateMotion>
+        </g>
+
+        <use href="#orbitPath3" className="orbit-ring orbit-ring-3" />
+        <g className="orbit-node-group node-blink">
+          <circle r="9" className="orbit-node-halo" />
+          <circle r="3.5" className="orbit-node" />
+          <animateMotion dur="12s" repeatCount="indefinite" begin="-4s"><mpath href="#orbitPath3" /></animateMotion>
+        </g>
+
+        <g className="core-float">
+          <circle cx="250" cy="250" r="92" className="core-disc" />
+          <circle cx="250" cy="250" r="92" fill="none" stroke="url(#ringGrad)" strokeWidth="1.5" />
+          <text x="250" y="259" textAnchor="middle" className="core-code">&lt;/&gt;</text>
+        </g>
       </svg>
     </div>
   )
