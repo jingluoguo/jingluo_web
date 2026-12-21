@@ -13,8 +13,11 @@
   --danger: #d64550;
 
   --header-bg: rgba(250, 249, 247, 0.72);
-  --app-glow-1: rgba(109, 92, 231, 0.07);
-  --app-glow-2: rgba(14, 148, 136, 0.06);
+  --app-glow-1: rgba(109, 92, 231, 0.12);
+  --app-glow-2: rgba(14, 148, 136, 0.09);
+  --hero-glow-1: rgba(109, 92, 231, 0.17);
+  --hero-glow-2: rgba(14, 148, 136, 0.13);
+  --dot-grid: rgba(27, 26, 24, 0.11);
   --card-bg: rgba(255, 255, 255, 0.7);
   --hover-bg: rgba(27, 26, 24, 0.035);
   --chip-bg: rgba(27, 26, 24, 0.04);
@@ -51,6 +54,9 @@
   --header-bg: rgba(8, 8, 26, 0.55);
   --app-glow-1: rgba(124, 224, 216, 0.06);
   --app-glow-2: rgba(185, 167, 255, 0.06);
+  --hero-glow-1: rgba(185, 167, 255, 0.10);
+  --hero-glow-2: rgba(124, 224, 216, 0.07);
+  --dot-grid: rgba(255, 255, 255, 0.07);
   --card-bg: rgba(255, 255, 255, 0.02);
   --hover-bg: rgba(255, 255, 255, 0.025);
   --chip-bg: rgba(255, 255, 255, 0.04);
@@ -174,6 +180,23 @@ a { color: inherit; text-decoration: none; }
 }
 .theme-toggle:hover { color: var(--accent); border-color: var(--accent); transform: rotate(-12deg); }
 
+.lang-toggle {
+  height: 34px;
+  min-width: 34px;
+  padding: 0 9px;
+  border-radius: 100px;
+  background: var(--chip-bg);
+  border: 1px solid var(--line);
+  color: var(--ink-soft);
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.lang-toggle:hover { color: var(--accent); border-color: var(--accent); }
+
 /* ============ Mobile menu (hamburger) ============ */
 .menu-toggle {
   display: none;
@@ -258,11 +281,37 @@ a { color: inherit; text-decoration: none; }
 /* ============ Home ============ */
 .home {
   position: relative;
+  overflow: hidden;
+}
+.home-hero {
+  position: relative;
   min-height: calc(100vh - var(--header-h));
   display: flex;
   align-items: center;
-  overflow: hidden;
   padding: 60px clamp(20px, 5vw, 72px);
+}
+/* 首屏氛围光斑：浅色下提供色彩层次，避免背景过素 */
+.home-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(640px 460px at 80% 26%, var(--hero-glow-1), transparent 68%),
+    radial-gradient(540px 400px at 6% 82%, var(--hero-glow-2), transparent 68%);
+  pointer-events: none;
+  z-index: 0;
+}
+/* 局部点阵纹理，向右下渐隐 */
+.home-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--dot-grid) 1px, transparent 1.4px);
+  background-size: 26px 26px;
+  -webkit-mask-image: radial-gradient(720px 520px at 68% 42%, rgba(0,0,0,0.6), transparent 74%);
+  mask-image: radial-gradient(720px 520px at 68% 42%, rgba(0,0,0,0.6), transparent 74%);
+  pointer-events: none;
+  z-index: 0;
 }
 .home-bg {
   position: absolute;
@@ -444,13 +493,59 @@ a { color: inherit; text-decoration: none; }
   margin: 0;
 }
 
-/* ---- About ---- */
-.about-layout {
+/* ---- Home about (merged from About) ---- */
+.home-about {
+  position: relative;
+  z-index: 2;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: clamp(56px, 9vw, 110px) clamp(20px, 5vw, 40px) clamp(64px, 8vw, 96px);
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: clamp(40px, 6vw, 90px);
   align-items: start;
 }
+/* 区块间的渐变分隔线 */
+.home-about::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: clamp(20px, 5vw, 40px);
+  right: clamp(20px, 5vw, 40px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong) 30%, var(--line-strong) 70%, transparent);
+}
+.home-about-lead .eyebrow { margin-bottom: 18px; }
+
+/* ---- Filter bar ---- */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: -18px 0 40px;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 18px;
+  border-radius: 100px;
+  border: 1px solid var(--line);
+  background: var(--card-bg);
+  color: var(--ink-soft);
+  font-family: var(--font);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.filter-chip:hover { color: var(--ink); border-color: var(--line-strong); }
+.filter-chip.active {
+  color: var(--btn-ink);
+  border-color: transparent;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
+.filter-dot { width: 7px; height: 7px; border-radius: 50%; flex: 0 0 7px; }
+.filter-chip.active .filter-dot { box-shadow: 0 0 0 1px rgba(255,255,255,0.7); }
 .about-statement {
   font-size: clamp(22px, 2.6vw, 32px);
   line-height: 1.4;
@@ -547,27 +642,8 @@ a { color: inherit; text-decoration: none; }
 .work-tags { font-size: 12px; color: var(--accent); }
 .work-date { font-size: 12px; color: var(--ink-faint); font-variant-numeric: tabular-nums; }
 
-/* ---- Contact (merged into About) ---- */
-.about-contact {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(40px, 6vw, 90px);
-  align-items: start;
-  margin-top: clamp(64px, 9vw, 110px);
-  padding-top: clamp(48px, 6vw, 72px);
-  border-top: 1px solid var(--line);
-  scroll-margin-top: calc(var(--header-h) + 24px);
-}
-.about-contact-title {
-  font-size: clamp(28px, 3.4vw, 42px);
-  font-weight: 600;
-  letter-spacing: -1px;
-  line-height: 1.1;
-  margin: 6px 0 16px;
-}
-.about-contact-lead { color: var(--ink-soft); font-size: 15px; margin: 0; max-width: 320px; }
-
-.contact-list { border-top: 1px solid var(--line); }
+/* ---- Contact ---- */
+.contact-list { border-top: 1px solid var(--line); max-width: 760px; }
 .contact-row {
   display: grid;
   grid-template-columns: 88px 1fr 20px;
@@ -621,9 +697,7 @@ a { color: inherit; text-decoration: none; }
   }
   .nav { gap: 16px; }
   .nav-link { font-size: 12px; }
-  .about-layout { grid-template-columns: 1fr; }
-  .about-contact { grid-template-columns: 1fr; gap: 32px; }
-  .about-contact-lead { max-width: none; }
+  .home-about { grid-template-columns: 1fr; gap: 36px; }
   .work-grid { grid-template-columns: 1fr; }
 }
 
@@ -632,10 +706,10 @@ a { color: inherit; text-decoration: none; }
   .site-header { padding: 0 20px; }
   .brand-name { display: none; }
   .nav { display: none; }
-  .home {
+  .home-hero {
     min-height: calc(100vh - var(--header-h));
     align-items: flex-start;
-    padding: 68px 22px 64px;
+    padding: 68px 22px 220px;
   }
   .home-content::before {
     content: '';

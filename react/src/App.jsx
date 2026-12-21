@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { author, works, articles, skillGroups, coverOf, tagColor, tagName } from './data.js'
+import { useLocale } from './i18n.js'
 
 const BASE = import.meta.env.BASE_URL
 const RAW_VERSION = import.meta.env.VITE_APP_VERSION || 'dev'
@@ -7,7 +8,7 @@ const APP_VERSION = RAW_VERSION.startsWith('v') ? RAW_VERSION : `v${RAW_VERSION}
 
 const TABS = [
   { key: 'home', label: 'Home', num: '01' },
-  { key: 'about', label: 'About', num: '02' },
+  { key: 'contact', label: 'Contact', num: '02' },
   { key: 'projects', label: 'Work', num: '03' },
   { key: 'articles', label: 'Writing', num: '04' },
 ]
@@ -39,10 +40,10 @@ function useHashTab() {
   return [tab, go]
 }
 
-/* ---------------- Theme toggle ---------------- */
-function ThemeToggle({ theme, onToggle }) {
+/* ---------------- Theme & language toggles ---------------- */
+function ThemeToggle({ theme, onToggle, t }) {
   const dark = theme === 'dark'
-  const label = dark ? '切换到浅色模式' : '切换到深色模式'
+  const label = dark ? t.themeToLight : t.themeToDark
   return (
     <button className="theme-toggle" onClick={onToggle} aria-label={label} title={label}>
       {dark ? (
@@ -59,8 +60,16 @@ function ThemeToggle({ theme, onToggle }) {
   )
 }
 
+function LangToggle({ t, onToggle }) {
+  return (
+    <button className="lang-toggle" onClick={onToggle} aria-label={t.langAria} title={t.langAria}>
+      {t.langLabel}
+    </button>
+  )
+}
+
 /* ---------------- Header / navigation ---------------- */
-function Header({ active, onChange, theme, onToggle }) {
+function Header({ active, onChange, theme, onToggleTheme, t, onToggleLocale }) {
   const [open, setOpen] = useState(false)
   const go = (key) => { onChange(key); setOpen(false) }
 
@@ -82,11 +91,12 @@ function Header({ active, onChange, theme, onToggle }) {
             </button>
           ))}
         </nav>
-        <ThemeToggle theme={theme} onToggle={onToggle} />
+        <LangToggle t={t} onToggle={onToggleLocale} />
+        <ThemeToggle theme={theme} onToggle={onToggleTheme} t={t} />
         <button
           className={`menu-toggle ${open ? 'open' : ''}`}
           onClick={() => setOpen((o) => !o)}
-          aria-label={open ? '关闭菜单' : '打开菜单'}
+          aria-label={open ? t.menuClose : t.menuOpen}
           aria-expanded={open}
         >
           <span /><span />
@@ -95,15 +105,15 @@ function Header({ active, onChange, theme, onToggle }) {
 
       <div className={`mobile-menu ${open ? 'open' : ''}`} aria-hidden={!open}>
         <nav aria-label="移动端导航">
-          {TABS.map((t) => (
+          {TABS.map((tab) => (
             <button
-              key={t.key}
-              className={`mobile-menu-item ${t.key === active ? 'active' : ''}`}
-              onClick={() => go(t.key)}
+              key={tab.key}
+              className={`mobile-menu-item ${tab.key === active ? 'active' : ''}`}
+              onClick={() => go(tab.key)}
               tabIndex={open ? 0 : -1}
             >
-              <span className="mobile-menu-num">{t.num}</span>
-              <span className="mobile-menu-label">{t.label}</span>
+              <span className="mobile-menu-num">{tab.num}</span>
+              <span className="mobile-menu-label">{tab.label}</span>
               <span className="mobile-menu-arrow" aria-hidden>↗</span>
             </button>
           ))}
@@ -183,49 +193,44 @@ function HomeVisual() {
 }
 
 /* ---------------- Home ---------------- */
-function HomePage({ onChange }) {
+function HomePage({ onChange, t }) {
   return (
     <section className="page home">
       <div className="home-bg" style={{ backgroundImage: `url(${BASE}hero-bg.webp)` }} />
-      <div className="home-content">
-        <p className="home-eyebrow">PORTFOLIO / 2026</p>
-        <h1 className="home-title">
-          Building things<br />
-          for the <em>web</em> &amp; beyond.
-        </h1>
-        <p className="home-sub">
-          我是 <strong>{author.name}</strong>，一名专注 Flutter、移动端与跨平台应用开发的工程师。
-        </p>
-        <div className="home-actions">
-          <button className="btn-primary" onClick={() => onChange('projects')}>
-            查看作品 <span aria-hidden>→</span>
-          </button>
-          <button className="btn-ghost" onClick={() => onChange('about', 'contact')}>
-            联系我 <span aria-hidden>↗</span>
-          </button>
-        </div>
-      </div>
-      <HomeVisual />
-    </section>
-  )
-}
-
-/* ---------------- About ---------------- */
-function AboutPage() {
-  return (
-    <section className="page inner-page">
-      <SectionTitle index="02" eyebrow="ABOUT ME" title="你好，我是 Jingluo。" />
-      <div className="about-layout">
-        <div className="about-lead">
-          <p className="about-statement">
-            我用代码把想法变成<span className="hl">真实可用的产品</span>。
+      <div className="home-hero">
+        <div className="home-content">
+          <p className="home-eyebrow">{t.home.eyebrow}</p>
+          <h1 className="home-title">
+            Building things<br />
+            for the <em>web</em> &amp; beyond.
+          </h1>
+          <p className="home-sub">
+            {t.home.subPre}<strong>{author.name}</strong>{t.home.subPost}
           </p>
-          <p className="about-text">拥有 5+ 年开发经验，{author.bio}热衷于打磨细节，追求简洁、流畅、有温度的用户体验。</p>
+          <div className="home-actions">
+            <button className="btn-primary" onClick={() => onChange('projects')}>
+              {t.home.btnWorks} <span aria-hidden>→</span>
+            </button>
+            <button className="btn-ghost" onClick={() => onChange('contact')}>
+              {t.home.btnContact} <span aria-hidden>↗</span>
+            </button>
+          </div>
+        </div>
+        <HomeVisual />
+      </div>
+
+      <div className="home-about" id="intro">
+        <div className="home-about-lead">
+          <p className="eyebrow">{t.about.eyebrow}</p>
+          <p className="about-statement">
+            {t.about.stmtPre}<span className="hl">{t.about.stmtHl}</span>{t.about.stmtPost}
+          </p>
+          <p className="about-text">{t.about.text}</p>
         </div>
         <div className="about-skills">
           {skillGroups.map((group) => (
             <div className="skill-row" key={group.name}>
-              <span className="skill-label">{group.name}</span>
+              <span className="skill-label">{t.about.skills[group.name] || group.name}</span>
               <div className="skill-chips">
                 {group.items.map((s) => (
                   <span key={s} className="chip">{s}</span>
@@ -235,33 +240,65 @@ function AboutPage() {
           ))}
         </div>
       </div>
-      <div className="about-contact" id="contact">
-        <div className="about-contact-intro">
-          <p className="eyebrow">CONTACT</p>
-          <h2 className="about-contact-title">聊聊吧。</h2>
-          <p className="about-contact-lead">有想法、有合作，或只是想打个招呼 —— 随时找我。</p>
-        </div>
-        <div className="contact-list">
-          {author.links.map((l) => (
-            <a key={l.label} className="contact-row" href={l.url} target="_blank" rel="noreferrer">
-              <span className="contact-label">{l.label}</span>
-              <span className="contact-value">{l.url.replace(/^mailto:/, '')}</span>
-              <span className="contact-arrow" aria-hidden>↗</span>
-            </a>
-          ))}
-        </div>
+    </section>
+  )
+}
+
+/* ---------------- Contact ---------------- */
+function ContactPage({ t }) {
+  return (
+    <section className="page inner-page">
+      <SectionTitle index="02" eyebrow={t.contact.eyebrow} title={t.contact.title} />
+      <div className="contact-list">
+        {author.links.map((l) => (
+          <a key={l.label} className="contact-row" href={l.url} target="_blank" rel="noreferrer">
+            <span className="contact-label">{l.label}</span>
+            <span className="contact-value">{l.url.replace(/^mailto:/, '')}</span>
+            <span className="contact-arrow" aria-hidden>↗</span>
+          </a>
+        ))}
       </div>
     </section>
   )
 }
 
+/* ---------------- Tag filter ---------------- */
+function FilterBar({ tags, active, onChange, t }) {
+  return (
+    <div className="filter-bar" role="tablist" aria-label={t.filterAria}>
+      <button
+        role="tab"
+        aria-selected={active === 'all'}
+        className={`filter-chip ${active === 'all' ? 'active' : ''}`}
+        onClick={() => onChange('all')}
+      >{t.work.all}</button>
+      {tags.map((tag) => (
+        <button
+          key={tag}
+          role="tab"
+          aria-selected={active === tag}
+          className={`filter-chip ${active === tag ? 'active' : ''}`}
+          onClick={() => onChange(tag)}
+        >
+          <span className="filter-dot" style={{ background: tagColor(tag) }} />
+          {tagName(tag)}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 /* ---------------- Writing / Articles ---------------- */
-function ArticlesPage() {
+function ArticlesPage({ t }) {
+  const [active, setActive] = useState('all')
+  const tags = [...new Set(articles.map((a) => a.tag))]
+  const shown = active === 'all' ? articles : articles.filter((a) => a.tag === active)
   return (
     <section className="page inner-page">
-      <SectionTitle index="04" eyebrow="WRITING" title="文字记录。" count={articles.length} countLabel="NOTES" />
+      <SectionTitle index="04" eyebrow={t.writing.eyebrow} title={t.writing.title} count={shown.length} countLabel={t.writing.countLabel} />
+      <FilterBar tags={tags} active={active} onChange={setActive} t={t} />
       <div className="article-list">
-        {articles.map((a) => (
+        {shown.map((a) => (
           <a key={a.id} className="article-row" href={a.link} target="_blank" rel="noreferrer">
             <span className="article-dot" style={{ background: tagColor(a.tag) }} />
             <span className="article-title">{a.name}</span>
@@ -276,16 +313,21 @@ function ArticlesPage() {
 }
 
 /* ---------------- Work / Projects ---------------- */
-function ProjectsPage() {
+function ProjectsPage({ t }) {
+  const [active, setActive] = useState('all')
+  const list = works.filter((w) => w.status)
+  const tags = [...new Set(list.flatMap((w) => w.tags))]
+  const shown = active === 'all' ? list : list.filter((w) => w.tags.includes(active))
   return (
     <section className="page inner-page">
-      <SectionTitle index="03" eyebrow="SELECTED WORK" title="一些作品。" count={works.filter((w) => w.status).length} countLabel="WORKS" />
+      <SectionTitle index="03" eyebrow={t.work.eyebrow} title={t.work.title} count={shown.length} countLabel={t.work.countLabel} />
+      <FilterBar tags={tags} active={active} onChange={setActive} t={t} />
       <div className="work-grid">
-        {works.filter((w) => w.status).map((w, i) => (
+        {shown.map((w) => (
           <a key={w.id} className="work-card" href={w.link} target="_blank" rel="noreferrer">
             <div className="work-media">
               <img src={coverOf(w)} alt={w.title} loading="lazy" />
-              {w.featured && <span className="work-featured">精选</span>}
+              {w.featured && <span className="work-featured">{t.work.featured}</span>}
             </div>
             <div className="work-info">
               <div className="work-head">
@@ -307,7 +349,7 @@ function ProjectsPage() {
 
 const PAGES = {
   home: HomePage,
-  about: AboutPage,
+  contact: ContactPage,
   articles: ArticlesPage,
   projects: ProjectsPage,
 }
@@ -331,20 +373,28 @@ function useTheme() {
 export default function App() {
   const [tab, go] = useHashTab()
   const [theme, toggleTheme] = useTheme()
+  const { locale, toggle: toggleLocale, t } = useLocale()
   const Page = PAGES[tab]
 
   return (
     <div className="app">
-      <Header active={tab} onChange={go} theme={theme} onToggle={toggleTheme} />
+      <Header
+        active={tab}
+        onChange={go}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        t={t}
+        onToggleLocale={toggleLocale}
+      />
       <main className="content" key={tab}>
-        <Page onChange={go} />
+        <Page onChange={go} t={t} />
       </main>
       <footer className="site-footer">
         <span>© {new Date().getFullYear()} {author.name}</span>
         <span className="footer-right">
           <span>{APP_VERSION}</span>
-          <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label="回到顶部">
-            回到顶部 ↑
+          <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label={t.footer.backTop}>
+            {t.footer.backTop} ↑
           </button>
         </span>
       </footer>
