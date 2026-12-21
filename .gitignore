@@ -79,3 +79,7 @@ git rm -r --cached .
 **/*.m.dart
 **/pubspec.lock
 **/.flutter-plugins-dependencies
+
+# WorkBuddy / 会话产物
+.workbuddy/
+*.miora
