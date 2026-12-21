@@ -370,6 +370,30 @@ function useTheme() {
   return [theme, toggle]
 }
 
+/* ---------------- Floating back-to-top ---------------- */
+function BackTop({ t }) {
+  const [show, setShow] = useState(false)
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 420)
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+  return (
+    <button
+      className={`back-top-float ${show ? 'show' : ''}`}
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+      aria-label={t.footer.backTop}
+      title={t.footer.backTop}
+      tabIndex={show ? 0 : -1}
+    >
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 19V5M5 12l7-7 7 7" />
+      </svg>
+    </button>
+  )
+}
+
 export default function App() {
   const [tab, go] = useHashTab()
   const [theme, toggleTheme] = useTheme()
@@ -393,11 +417,9 @@ export default function App() {
         <span>© {new Date().getFullYear()} {author.name}</span>
         <span className="footer-right">
           <span>{APP_VERSION}</span>
-          <button className="back-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} aria-label={t.footer.backTop}>
-            {t.footer.backTop} ↑
-          </button>
         </span>
       </footer>
+      <BackTop t={t} />
     </div>
   )
 }
