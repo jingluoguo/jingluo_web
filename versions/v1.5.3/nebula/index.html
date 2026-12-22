@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="星云记 — 以你为中心，整理关系、事件与共同回忆。星云关系视图 · 事件记录 · 时间轴回顾 · AI 助手。" />
+  <title>星云记 · Nebula Note — 把重要的人，认真放进生活里</title>
+  <link rel="icon" type="image/png" href="assets/app-icon.png" />
+  <style>
+    :root {
+      --bg: #05070f;
+      --bg-soft: #0a0f1f;
+      --ink: #eef2ff;
+      --ink-soft: #9aa5c4;
+      --ink-faint: #5d6885;
+      --line: rgba(154, 165, 196, 0.14);
+      --cyan: #5eead4;
+      --violet: #818cf8;
+      --orange: #fb923c;
+      --card: rgba(148, 163, 216, 0.05);
+      --card-hover: rgba(148, 163, 216, 0.09);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    ::selection { background: var(--violet); color: #fff; }
+    a { color: inherit; text-decoration: none; }
+
+    /* ---- 星空背景 ---- */
+    .cosmos {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(1000px 600px at 82% -8%, rgba(96, 165, 250, 0.10), transparent 62%),
+        radial-gradient(800px 560px at 4% 32%, rgba(129, 140, 248, 0.09), transparent 62%),
+        radial-gradient(900px 620px at 78% 88%, rgba(94, 234, 212, 0.06), transparent 62%),
+        var(--bg);
+    }
+    .stars { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .star {
+      position: absolute; border-radius: 50%;
+      background: #cdd6f7;
+      animation: twinkle var(--dur, 3s) ease-in-out var(--delay, 0s) infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: var(--dim, 0.25); transform: scale(0.8); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+
+    .wrap { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; padding: 0 clamp(20px, 5vw, 40px); }
+
+    /* ---- 导航 ---- */
+    .nav {
+      position: sticky; top: 0; z-index: 50;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: rgba(5, 7, 15, 0.6);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner { max-width: 1080px; margin: 0 auto; padding: 14px clamp(20px, 5vw, 40px); display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 15px; letter-spacing: 0.5px; }
+    .brand img { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 4px 18px rgba(94, 234, 212, 0.25); }
+    .brand small { color: var(--ink-faint); font-weight: 400; font-size: 11px; letter-spacing: 2px; margin-left: 2px; }
+    .nav-dl { display: flex; gap: 10px; }
+    .nav-dl a {
+      width: 38px; height: 38px; border-radius: 12px;
+      display: grid; place-items: center;
+      border: 1px solid var(--line); background: rgba(148, 163, 216, 0.06);
+      color: var(--ink-soft);
+      transition: color .2s, border-color .2s, transform .2s, box-shadow .2s;
+    }
+    .nav-dl a:hover { color: var(--cyan); border-color: rgba(94, 234, 212, 0.5); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(94, 234, 212, 0.16); }
+    .nav-dl svg { width: 17px; height: 17px; }
+
+    /* ---- Hero ---- */
+    .hero { position: relative; padding: clamp(72px, 12vw, 150px) 0 clamp(64px, 10vw, 120px); text-align: center; overflow: visible; }
+    .hero-orbit {
+      position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%);
+      width: min(72vw, 660px); aspect-ratio: 1; pointer-events: none; opacity: 0.55;
+    }
+    .hero-orbit .ring { position: absolute; border-radius: 50%; }
+    .hero-orbit .ring.r1 { inset: 0; border: 1px solid rgba(129, 140, 248, 0.16); }
+    .hero-orbit .ring.r2 { inset: 15%; border: 1px solid rgba(94, 234, 212, 0.14); }
+    .hero-orbit .ring.r3 { inset: 30%; border: 1px solid rgba(251, 146, 60, 0.11); }
+    .hero-orbit .sat { position: absolute; animation: orbit-a var(--dur, 14s) linear infinite; }
+    .hero-orbit .sat::before {
+      content: ''; position: absolute; top: 0; left: 50%;
+      width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%;
+    }
+    .sat.s1 { inset: 0; } .sat.s1::before { background: var(--violet); box-shadow: 0 0 14px rgba(129, 140, 248, 0.85); }
+    .sat.s2 { inset: 15%; animation-direction: reverse; } .sat.s2::before { background: var(--cyan); box-shadow: 0 0 14px rgba(94, 234, 212, 0.85); }
+    .sat.s3 { inset: 30%; } .sat.s3::before { background: var(--orange); box-shadow: 0 0 14px rgba(251, 146, 60, 0.85); }
+    @keyframes orbit-a { from { transform: rotate(0turn); } to { transform: rotate(1turn); } }
+
+    .hero-icon {
+      width: clamp(84px, 12vw, 116px); height: clamp(84px, 12vw, 116px);
+      border-radius: 24px; display: inline-block;
+      box-shadow: 0 24px 70px rgba(56, 132, 255, 0.35), 0 0 0 1px rgba(154, 165, 196, 0.14);
+      margin-bottom: 34px;
+      animation: float 7s ease-in-out infinite;
+    }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+    .hero-eyebrow {
+      font-size: 12px; letter-spacing: 4px; color: var(--cyan); font-weight: 600;
+      margin-bottom: 22px;
+    }
+    .hero h1 {
+      font-size: clamp(34px, 6.6vw, 68px); line-height: 1.18; letter-spacing: -1px;
+      font-weight: 700; margin-bottom: 26px;
+    }
+    .hero h1 em {
+      font-style: normal;
+      background: linear-gradient(120deg, var(--cyan), var(--violet) 55%, var(--orange));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    .hero-sub { color: var(--ink-soft); font-size: clamp(15px, 1.7vw, 18px); max-width: 560px; margin: 0 auto 40px; }
+    .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+    .btn-store {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 26px; border-radius: 100px; font-size: 15px; font-weight: 600;
+      background: linear-gradient(135deg, var(--violet), #4f46e5); color: #fff;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-store:hover { transform: translateY(-2px); box-shadow: 0 14px 40px rgba(99, 102, 241, 0.4); }
+    .btn-store svg { width: 20px; height: 20px; }
+    .btn-android { background: linear-gradient(135deg, #2dd4bf, #0d9488); }
+    .btn-android:hover { box-shadow: 0 14px 40px rgba(45, 212, 191, 0.35); }
+    .btn-store small { display: block; font-size: 10.5px; font-weight: 400; opacity: 0.75; line-height: 1.3; letter-spacing: 0.5px; }
+    .btn-store .col { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 14px 26px; border-radius: 100px; font-size: 15px;
+      border: 1px solid var(--line); color: var(--ink-soft); background: var(--card);
+      transition: border-color .2s, color .2s, transform .2s;
+    }
+    .btn-ghost:hover { border-color: var(--cyan); color: var(--cyan); transform: translateY(-2px); }
+    .hero-meta { margin-top: 34px; font-size: 12px; color: var(--ink-faint); letter-spacing: 1px; display: flex; gap: 18px; justify-content: center; flex-wrap: wrap; }
+
+    /* ---- 区块通用 ---- */
+    section { padding: clamp(56px, 9vw, 110px) 0; }
+    .sec-head { text-align: center; margin-bottom: clamp(40px, 6vw, 64px); }
+    .sec-eyebrow { font-size: 12px; letter-spacing: 4px; color: var(--cyan); font-weight: 600; margin-bottom: 14px; }
+    .sec-title { font-size: clamp(26px, 4vw, 40px); font-weight: 700; letter-spacing: -0.5px; }
+    .sec-lead { color: var(--ink-soft); max-width: 540px; margin: 14px auto 0; font-size: 15px; }
+
+    /* ---- 功能卡片 ---- */
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2vw, 22px); }
+    .feature {
+      background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: clamp(24px, 3vw, 34px);
+      transition: transform .3s cubic-bezier(.22,1,.36,1), background .3s, border-color .3s;
+    }
+    .feature:hover { transform: translateY(-6px); background: var(--card-hover); border-color: rgba(129, 140, 248, 0.35); }
+    .feature .fi {
+      width: 46px; height: 46px; border-radius: 13px; display: grid; place-items: center;
+      font-size: 22px; margin-bottom: 18px;
+      background: linear-gradient(135deg, rgba(129, 140, 248, 0.18), rgba(94, 234, 212, 0.12));
+      border: 1px solid rgba(129, 140, 248, 0.25);
+    }
+    .feature h3 { font-size: 17px; font-weight: 600; margin-bottom: 8px; }
+    .feature p { color: var(--ink-soft); font-size: 14px; }
+    .feature.ai .fi { background: linear-gradient(135deg, rgba(251, 146, 60, 0.16), rgba(129, 140, 248, 0.12)); border-color: rgba(251, 146, 60, 0.3); }
+    .feature.ai { border-color: rgba(251, 146, 60, 0.22); }
+
+    /* ---- 截图 3D 轮播 ---- */
+    .carousel {
+      position: relative;
+      height: calc(clamp(240px, 30vw, 320px) * 1.775 + 124px);
+      perspective: 1500px;
+      user-select: none; -webkit-user-select: none;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+    .carousel.dragging { cursor: grabbing; }
+    .carousel-track { position: absolute; inset: 0; transform-style: preserve-3d; }
+    .slide {
+      position: absolute; left: 50%; top: 50%; margin: 0;
+      width: clamp(240px, 30vw, 320px);
+      transform: translate(-50%, -50%);
+      transition: transform .75s cubic-bezier(.22,1,.36,1), filter .75s ease;
+      will-change: transform;
+    }
+    .slide img {
+      width: 100%; display: block; border-radius: 22px;
+      border: 1px solid var(--line);
+      box-shadow: 0 30px 80px rgba(2, 6, 20, 0.7);
+      pointer-events: none;
+    }
+    .slide:not(.active) { filter: brightness(0.5) saturate(0.75); }
+    .slide .cap {
+      position: absolute; left: 50%; bottom: -40px; transform: translateX(-50%);
+      white-space: nowrap; font-size: 13.5px; color: var(--ink-soft);
+      opacity: 0; transition: opacity .55s ease .15s; letter-spacing: 0.5px;
+    }
+    .slide .cap b { color: var(--ink); font-weight: 600; }
+    .slide.active .cap { opacity: 1; }
+    .car-btn {
+      position: absolute; top: 50%; transform: translateY(-50%); z-index: 30;
+      width: 46px; height: 46px; border-radius: 50%;
+      border: 1px solid var(--line); background: rgba(10, 15, 31, 0.72);
+      backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      color: var(--ink-soft); cursor: pointer; display: grid; place-items: center;
+      transition: color .2s, border-color .2s, box-shadow .2s;
+    }
+    .car-btn svg { width: 18px; height: 18px; }
+    .car-btn:hover { color: var(--cyan); border-color: rgba(94, 234, 212, 0.5); box-shadow: 0 0 24px rgba(94, 234, 212, 0.18); }
+    .car-btn.prev { left: clamp(2px, 4vw, 48px); }
+    .car-btn.next { right: clamp(2px, 4vw, 48px); }
+    .car-dots { display: flex; gap: 10px; justify-content: center; margin-top: 56px; }
+    .car-dot {
+      width: 8px; height: 8px; border-radius: 100px; border: none; padding: 0;
+      background: rgba(154, 165, 196, 0.3); cursor: pointer;
+      transition: width .35s cubic-bezier(.22,1,.36,1), background .3s;
+    }
+    .car-dot.on { width: 24px; background: linear-gradient(90deg, var(--cyan), var(--violet)); }
+
+    /* ---- AI 亮点条 ---- */
+    .ai-band {
+      margin-top: clamp(40px, 6vw, 64px);
+      border-radius: calc(var(--radius) + 6px);
+      border: 1px solid rgba(251, 146, 60, 0.22);
+      background: linear-gradient(120deg, rgba(251, 146, 60, 0.08), rgba(129, 140, 248, 0.07) 60%, rgba(94, 234, 212, 0.05));
+      padding: clamp(28px, 4vw, 44px);
+      display: flex; align-items: center; gap: clamp(20px, 4vw, 44px); flex-wrap: wrap;
+    }
+    .ai-band .ai-icon { font-size: clamp(38px, 5vw, 54px); line-height: 1; }
+    .ai-band h3 { font-size: clamp(18px, 2.4vw, 24px); font-weight: 700; margin-bottom: 8px; }
+    .ai-band p { color: var(--ink-soft); font-size: 14px; max-width: 620px; }
+
+    /* ---- 适用人群 + CTA ---- */
+    .fit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2vw, 22px); margin-bottom: clamp(48px, 7vw, 72px); }
+    .fit {
+      text-align: center; padding: clamp(22px, 3vw, 30px);
+      border-radius: var(--radius); background: var(--card); border: 1px solid var(--line);
+    }
+    .fit .fi { font-size: 26px; margin-bottom: 10px; }
+    .fit p { font-size: 14px; color: var(--ink-soft); }
+    .cta {
+      text-align: center; border-radius: 24px;
+      border: 1px solid var(--line);
+      background:
+        radial-gradient(600px 300px at 50% 0%, rgba(129, 140, 248, 0.14), transparent 70%),
+        var(--card);
+      padding: clamp(48px, 7vw, 80px) 24px;
+    }
+    .cta h2 { font-size: clamp(24px, 3.6vw, 38px); font-weight: 700; letter-spacing: -0.5px; margin-bottom: 14px; }
+    .cta p { color: var(--ink-soft); margin-bottom: 34px; }
+
+    /* ---- Footer ---- */
+    footer { border-top: 1px solid var(--line); padding: 30px 0 40px; }
+    .foot-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 12.5px; color: var(--ink-faint); }
+    .foot-inner a { color: var(--ink-soft); transition: color .2s; }
+    .foot-inner a:hover { color: var(--cyan); }
+
+    /* ---- 入场动画 ---- */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+    @media (prefers-reduced-motion: reduce) {
+      .star, .hero-icon, .sat, .sat.c, .sat.v, .sat.o { animation: none !important; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+    }
+
+    /* ---- 响应式 ---- */
+    @media (max-width: 860px) {
+      .features, .fit-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .features, .fit-grid { grid-template-columns: 1fr; }
+      .car-btn { width: 38px; height: 38px; }
+      .car-btn.prev { left: -6px; }
+      .car-btn.next { right: -6px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="cosmos" aria-hidden="true"></div>
+  <div class="stars" id="stars" aria-hidden="true"></div>
+
+  <nav class="nav">
+    <div class="nav-inner">
+      <a class="brand" href="#top">
+        <img src="assets/app-icon.png" alt="星云记图标" />
+        星云记 <small>NEBULA NOTE</small>
+      </a>
+      <div class="nav-dl">
+        <a href="https://apps.apple.com/cn/app/%E6%98%9F%E4%BA%91%E8%AE%B0/id6763349316" target="_blank" rel="noreferrer" aria-label="App Store 下载" title="App Store 下载">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.54c-.03-2.89 2.36-4.28 2.47-4.35-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.49.96 1.39 2.11 2.95 3.61 2.89 1.45-.06 2-.93 3.75-.93s2.25.93 3.78.9c1.56-.03 2.55-1.41 3.5-2.81 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.05-1.17-3.1-4.58zM14.16 4.1c.79-.96 1.33-2.29 1.18-3.62-1.14.05-2.53.76-3.35 1.72-.73.85-1.38 2.21-1.21 3.51 1.28.1 2.58-.65 3.38-1.61z"/></svg>
+        </a>
+        <a href="https://www.pgyer.com/xingyunji" target="_blank" rel="noreferrer" aria-label="Android 下载" title="Android 下载">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.0251l1.9973-3.4592a.416.416 0 0 0-.1522-.5678.416.416 0 0 0-.5678.1522l-2.0223 3.503C15.901 7.789 14.0434 7.3521 12.0003 7.3521s-3.9007.4369-5.1367 1.1929L4.8413 5.042a.4161.4161 0 0 0-.5677-.1522.416.416 0 0 0-.1523.5678l1.9973 3.4592C2.6889 10.9716.3435 14.1585 0 17.9779h24c-.3435-3.8194-2.6889-7.0063-6.1185-8.6607"/></svg>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <div class="wrap">
+      <header class="hero">
+        <div class="hero-orbit" aria-hidden="true">
+          <div class="ring r1"></div>
+          <div class="ring r2"></div>
+          <div class="ring r3"></div>
+          <div class="sat s1" style="--dur: 22s"></div>
+          <div class="sat s2" style="--dur: 16s"></div>
+          <div class="sat s3" style="--dur: 11s"></div>
+        </div>
+        <img class="hero-icon" src="assets/app-icon.png" alt="星云记 App 图标" />
+        <p class="hero-eyebrow">NEBULA NOTE</p>
+        <h1>把重要的人，<br /><em>认真放进生活里</em></h1>
+        <p class="hero-sub">星云记以你为中心，整理关系、事件与共同回忆 —— 用一片星云，装下你在意的一切。</p>
+        <div class="hero-actions">
+          <a class="btn-store" href="https://apps.apple.com/cn/app/%E6%98%9F%E4%BA%91%E8%AE%B0/id6763349316" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.54c-.03-2.89 2.36-4.28 2.47-4.35-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.49.96 1.39 2.11 2.95 3.61 2.89 1.45-.06 2-.93 3.75-.93s2.25.93 3.78.9c1.56-.03 2.55-1.41 3.5-2.81 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.05-1.17-3.1-4.58zM14.16 4.1c.79-.96 1.33-2.29 1.18-3.62-1.14.05-2.53.76-3.35 1.72-.73.85-1.38 2.21-1.21 3.51 1.28.1 2.58-.65 3.38-1.61z"/></svg>
+            <span class="col"><small>Download on the</small>App Store</span>
+          </a>
+          <a class="btn-store btn-android" href="https://www.pgyer.com/xingyunji" target="_blank" rel="noreferrer">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.0251l1.9973-3.4592a.416.416 0 0 0-.1522-.5678.416.416 0 0 0-.5678.1522l-2.0223 3.503C15.901 7.789 14.0434 7.3521 12.0003 7.3521s-3.9007.4369-5.1367 1.1929L4.8413 5.042a.4161.4161 0 0 0-.5677-.1522.416.416 0 0 0-.1523.5678l1.9973 3.4592C2.6889 10.9716.3435 14.1585 0 17.9779h24c-.3435-3.8194-2.6889-7.0063-6.1185-8.6607"/></svg>
+            <span class="col"><small>Download for</small>Android</span>
+          </a>
+        </div>
+        <p class="hero-meta">
+          <span>iOS 9.0+ / Android</span><span>·</span>
+          <span>免费</span><span>·</span>
+          <span>中 / 英 / 日 / 韩多语言</span><span>·</span>
+          <span>本地备份恢复</span>
+        </p>
+      </header>
+
+      <section id="features">
+        <div class="sec-head reveal">
+          <p class="sec-eyebrow">FEATURES</p>
+          <h2 class="sec-title">一片星云，装下你在意的一切</h2>
+          <p class="sec-lead">围绕「关系」与「回忆」设计的记录应用，让分散的时刻变成清晰可追溯的轨迹。</p>
+        </div>
+        <div class="features">
+          <div class="feature reveal">
+            <div class="fi">🪐</div>
+            <h3>星云关系视图</h3>
+            <p>以可视化星云整理重要关系，查看亲密度与关系层次，长按拖拽节点、自由布局你的关系宇宙。</p>
+          </div>
+          <div class="feature reveal">
+            <div class="fi">📝</div>
+            <h3>事件记录</h3>
+            <p>记录日常经历、纪念日、周期事件与待办事项，把每一个值得记住的瞬间妥帖收好。</p>
+          </div>
+          <div class="feature reveal">
+            <div class="fi">🕰️</div>
+            <h3>时间轴回顾</h3>
+            <p>按时间浏览你与某段关系之间的共同轨迹，回忆不再是碎片，而是清晰可追溯的时间线。</p>
+          </div>
+          <div class="feature reveal">
+            <div class="fi">🔔</div>
+            <h3>提醒通知</h3>
+            <p>为重要日子和循环事件设置提醒，生日、纪念日不再错过，减少遗忘。</p>
+          </div>
+          <div class="feature reveal">
+            <div class="fi">🏷️</div>
+            <h3>情绪与标签</h3>
+            <p>为事件添加情绪状态和分类标签，配合日历按月浏览，回顾更清晰。</p>
+          </div>
+          <div class="feature reveal ai">
+            <div class="fi">✨</div>
+            <h3>AI 关系助手</h3>
+            <p>内置 AI 助手能主动查询你的关系与事件数据，给出有针对性的建议，帮你把关系维护得更从容。</p>
+          </div>
+        </div>
+
+        <div class="ai-band reveal">
+          <div class="ai-icon" aria-hidden="true">🤖</div>
+          <div>
+            <h3>不只是记录，还会帮你「想起来」</h3>
+            <p>AI 助手支持关系总览、冷淡关系提醒、最近联系人、事件检索等十余项能力 —— 「好久没联系妈妈了？问问星云记。」数据仅用于本地服务你的提问，写入操作需你明确确认。</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="shots">
+        <div class="sec-head reveal">
+          <p class="sec-eyebrow">PREVIEW</p>
+          <h2 class="sec-title">先看看它长什么样</h2>
+        </div>
+        <div class="carousel reveal" id="carousel">
+          <div class="carousel-track" id="track">
+            <figure class="slide">
+              <img src="assets/shot1.webp" alt="星云记截图：编辑关系" draggable="false" />
+              <figcaption class="cap"><b>编辑关系</b> — 每段联系，都记在这里</figcaption>
+            </figure>
+            <figure class="slide">
+              <img src="assets/shot2.webp" alt="星云记截图：星云视图" draggable="false" />
+              <figcaption class="cap"><b>星云视图</b> — 你的关系宇宙，一目了然</figcaption>
+            </figure>
+            <figure class="slide">
+              <img src="assets/shot3.webp" alt="星云记截图：时间轴" draggable="false" />
+              <figcaption class="cap"><b>时间轴</b> — 共同回忆，清晰可追溯</figcaption>
+            </figure>
+          </div>
+          <button class="car-btn prev" aria-label="上一张">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="car-btn next" aria-label="下一张">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="car-dots reveal" id="dots" role="tablist" aria-label="截图切换"></div>
+      </section>
+
+      <section id="fit">
+        <div class="sec-head reveal">
+          <p class="sec-eyebrow">FOR YOU</p>
+          <h2 class="sec-title">适合谁</h2>
+        </div>
+        <div class="fit-grid reveal">
+          <div class="fit"><div class="fi">🫶</div><p>想系统整理人际关系的人</p></div>
+          <div class="fit"><div class="fi">📷</div><p>想记录共同回忆与重要节点的人</p></div>
+          <div class="fit"><div class="fi">🗓️</div><p>想管理纪念日、重复事项与待办的人</p></div>
+        </div>
+        <div class="cta reveal">
+          <h2>现在，把他们放进你的星云</h2>
+          <p>免费下载 · iOS / Android 双端支持 · 本地备份恢复</p>
+          <div class="hero-actions">
+            <a class="btn-store" href="https://apps.apple.com/cn/app/%E6%98%9F%E4%BA%91%E8%AE%B0/id6763349316" target="_blank" rel="noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.54c-.03-2.89 2.36-4.28 2.47-4.35-1.35-1.97-3.44-2.24-4.18-2.27-1.78-.18-3.47 1.05-4.37 1.05-.9 0-2.29-1.02-3.77-1-1.94.03-3.72 1.13-4.72 2.86-2.01 3.49-.51 8.66 1.45 11.49.96 1.39 2.11 2.95 3.61 2.89 1.45-.06 2-.93 3.75-.93s2.25.93 3.78.9c1.56-.03 2.55-1.41 3.5-2.81 1.1-1.61 1.55-3.17 1.58-3.25-.04-.02-3.05-1.17-3.1-4.58zM14.16 4.1c.79-.96 1.33-2.29 1.18-3.62-1.14.05-2.53.76-3.35 1.72-.73.85-1.38 2.21-1.21 3.51 1.28.1 2.58-.65 3.38-1.61z"/></svg>
+              <span class="col"><small>Download on the</small>App Store</span>
+            </a>
+            <a class="btn-store btn-android" href="https://www.pgyer.com/xingyunji" target="_blank" rel="noreferrer">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.523 15.3414c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m-11.046 0c-.5511 0-.9993-.4486-.9993-.9997s.4482-.9993.9993-.9993c.5511 0 .9993.4482.9993.9993 0 .5511-.4482.9997-.9993.9997m11.4045-6.0251l1.9973-3.4592a.416.416 0 0 0-.1522-.5678.416.416 0 0 0-.5678.1522l-2.0223 3.503C15.901 7.789 14.0434 7.3521 12.0003 7.3521s-3.9007.4369-5.1367 1.1929L4.8413 5.042a.4161.4161 0 0 0-.5677-.1522.416.416 0 0 0-.1523.5678l1.9973 3.4592C2.6889 10.9716.3435 14.1585 0 17.9779h24c-.3435-3.8194-2.6889-7.0063-6.1185-8.6607"/></svg>
+              <span class="col"><small>Download for</small>Android</span>
+            </a>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div class="wrap foot-inner">
+        <span>© <span id="year"></span> 星云记 Nebula Note · 由 <a href="https://jingluoguo.github.io/jingluo_web/" target="_blank" rel="noreferrer">Jingluo Guo</a> 开发</span>
+        <span>
+          <a href="https://apps.apple.com/cn/app/%E6%98%9F%E4%BA%91%E8%AE%B0/id6763349316" target="_blank" rel="noreferrer">App Store ↗</a>
+          <span style="margin: 0 8px; opacity: .5">/</span>
+          <a href="https://www.pgyer.com/xingyunji" target="_blank" rel="noreferrer">Android ↗</a>
+        </span>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    // 随机星点
+    (function () {
+      var box = document.getElementById('stars')
+      var n = Math.min(90, Math.floor(window.innerWidth / 12))
+      var frag = document.createDocumentFragment()
+      for (var i = 0; i < n; i++) {
+        var s = document.createElement('i')
+        s.className = 'star'
+        var size = Math.random() * 2.2 + 1
+        s.style.cssText =
+          'left:' + (Math.random() * 100).toFixed(2) + '%;' +
+          'top:' + (Math.random() * 100).toFixed(2) + '%;' +
+          'width:' + size + 'px;height:' + size + 'px;' +
+          '--dur:' + (2.2 + Math.random() * 3.5).toFixed(2) + 's;' +
+          '--delay:' + (Math.random() * 4).toFixed(2) + 's;' +
+          '--dim:' + (0.12 + Math.random() * 0.35).toFixed(2)
+        frag.appendChild(s)
+      }
+      box.appendChild(frag)
+    })()
+    // 滚动入场
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) }
+      })
+    }, { threshold: 0.15 })
+    document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el) })
+    document.getElementById('year').textContent = new Date().getFullYear()
+
+    // 截图 3D 轮播
+    ;(function () {
+      var root = document.getElementById('carousel')
+      var track = document.getElementById('track')
+      var slides = [].slice.call(track.children)
+      var dotsBox = document.getElementById('dots')
+      var n = slides.length
+      var active = 0
+      var timer = null
+      var inView = false
+      var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      var INTERVAL = 4600
+
+      slides.forEach(function (_, i) {
+        var d = document.createElement('button')
+        d.className = 'car-dot'
+        d.setAttribute('aria-label', '查看第 ' + (i + 1) + ' 张截图')
+        d.addEventListener('click', function () { go(i, true) })
+        dotsBox.appendChild(d)
+      })
+      var dots = [].slice.call(dotsBox.children)
+
+      function offsetOf(i) {
+        var off = ((i - active) % n + n) % n
+        if (off > n / 2) off -= n
+        return off
+      }
+      function spacing() {
+        var w = slides[0].getBoundingClientRect().width
+        var avail = root.clientWidth / 2 - w / 2 - 26
+        return Math.max(w * 0.58, Math.min(w * 0.85, avail))
+      }
+      function layout() {
+        var sp = spacing()
+        slides.forEach(function (el, i) {
+          var off = offsetOf(i)
+          var abs = Math.abs(off)
+          el.style.transform =
+            'translate(-50%,-50%)' +
+            ' translateX(' + (off * sp).toFixed(1) + 'px)' +
+            ' translateZ(' + (-abs * 160) + 'px)' +
+            ' rotateY(' + (-off * 26) + 'deg)'
+          el.style.zIndex = String(20 - abs)
+          el.classList.toggle('active', abs === 0)
+        })
+        dots.forEach(function (d, i) { d.classList.toggle('on', i === active) })
+      }
+      function go(i, manual) {
+        active = ((i % n) + n) % n
+        layout()
+        if (manual) restart()
+      }
+      function next() { go(active + 1) }
+      function prev() { go(active - 1) }
+      function start() {
+        if (timer || reduced || !inView) return
+        timer = setInterval(next, INTERVAL)
+      }
+      function stop() { clearInterval(timer); timer = null }
+      function restart() { stop(); start() }
+
+      root.querySelector('.prev').addEventListener('click', function () { prev() })
+      root.querySelector('.next').addEventListener('click', function () { next() })
+
+      // 点击侧边卡片聚焦
+      slides.forEach(function (el, i) {
+        el.addEventListener('click', function () {
+          if (suppressClick) { suppressClick = false; return }
+          if (offsetOf(i) !== 0) go(i, true)
+        })
+      })
+
+      // 拖拽 / 滑动切换
+      var startX = 0, suppressClick = false
+      root.addEventListener('pointerdown', function (e) {
+        startX = e.clientX
+        root.classList.add('dragging')
+        stop()
+      })
+      window.addEventListener('pointerup', function (e) {
+        if (!root.classList.contains('dragging')) return
+        root.classList.remove('dragging')
+        var dx = e.clientX - startX
+        if (Math.abs(dx) > 42) { dx < 0 ? next() : prev(); suppressClick = true }
+        else { restart() }
+      })
+
+      // 悬停暂停
+      root.addEventListener('mouseenter', stop)
+      root.addEventListener('mouseleave', restart)
+
+      // 离开视口时暂停，回到视口恢复
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          inView = e.isIntersecting
+          if (inView) start(); else stop()
+        })
+      }, { threshold: 0.25 }).observe(root)
+
+      window.addEventListener('resize', layout)
+      layout()
+      // 首次进入视口后再启动自动播放（由 IO 触发）
+    })()
+  </script>
+</body>
+</html>
