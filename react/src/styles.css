@@ -324,20 +324,16 @@ a { color: inherit; text-decoration: none; }
   -webkit-mask-image: linear-gradient(to bottom, rgba(0,0,0,0.9), rgba(0,0,0,0.35) 70%, transparent);
 }
 .home-content { position: relative; z-index: 2; max-width: 720px; }
-.home-eyebrow {
-  font-size: 11px;
-  letter-spacing: 3px;
-  color: var(--accent-2);
-  margin: 0 0 26px;
-  font-weight: 600;
-}
 .home-title {
-  font-size: clamp(42px, 6.4vw, 88px);
+  font-size: clamp(40px, 4.8vw, 68px);
   line-height: 1.06;
   font-weight: 600;
   letter-spacing: -2px;
   margin: 0 0 28px;
 }
+.home-title-line { display: block; }
+html[lang="zh-CN"] .home-title { font-size: clamp(36px, 5.4vw, 74px); letter-spacing: -1px; }
+html[lang="zh-CN"] .home-title em { font-family: inherit; font-style: normal; font-weight: 600; }
 .home-title em {
   font-family: var(--serif);
   font-style: italic;
@@ -351,7 +347,6 @@ a { color: inherit; text-decoration: none; }
   max-width: 520px;
   margin: 0 0 38px;
 }
-.home-sub strong { color: var(--ink); font-weight: 600; }
 .home-actions { display: flex; gap: 14px; flex-wrap: wrap; }
 .btn-primary, .btn-ghost {
   display: inline-flex;
@@ -746,6 +741,7 @@ a { color: inherit; text-decoration: none; }
     margin-bottom: 30px;
   }
   .home-title { font-size: clamp(30px, 8vw, 44px); letter-spacing: -1px; }
+  html[lang="zh-CN"] .home-title { font-size: clamp(30px, 8.2vw, 38px); letter-spacing: -0.5px; }
   .inner-page { padding: 48px 22px 80px; }
   .section-title { gap: 12px; margin-bottom: 44px; }
   .section-index { padding-top: 7px; }

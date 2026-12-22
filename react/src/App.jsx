@@ -199,14 +199,14 @@ function HomePage({ onChange, t }) {
       <div className="home-bg" style={{ backgroundImage: `url(${BASE}hero-bg.webp)` }} />
       <div className="home-hero">
         <div className="home-content">
-          <p className="home-eyebrow">{t.home.eyebrow}</p>
           <h1 className="home-title">
-            Building things<br />
-            for the <em>web</em> &amp; beyond.
+            {t.home.title.map((line, i) => (
+              <span className="home-title-line" key={i}>
+                {line.map((seg, j) => (seg.em ? <em key={j}>{seg.text}</em> : <span key={j}>{seg.text}</span>))}
+              </span>
+            ))}
           </h1>
-          <p className="home-sub">
-            {t.home.subPre}<strong>{author.name}</strong>{t.home.subPost}
-          </p>
+          <p className="home-sub">{t.home.subLead}</p>
           <div className="home-actions">
             <button className="btn-primary" onClick={() => onChange('projects')}>
               {t.home.btnWorks} <span aria-hidden>→</span>
