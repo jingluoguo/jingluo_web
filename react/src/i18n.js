@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 // 站点 UI 文案字典。内容数据（作品/文章/标签名）保持数据源原样，不做翻译。
 const zh = {
   code: 'zh',
+  docTitle: 'Jingluo Guo · Flutter / 移动端开发者',
   langLabel: 'EN',
   langAria: '切换到 English',
   themeToLight: '切换到浅色模式',
@@ -10,6 +11,10 @@ const zh = {
   menuOpen: '打开菜单',
   menuClose: '关闭菜单',
   filterAria: '标签筛选',
+  brandAria: '回到首页',
+  navAria: '主导航',
+  mobileNavAria: '移动端导航',
+  nav: { home: '首页', contact: '联系', projects: '作品', articles: '文章' },
   home: {
     eyebrow: 'PORTFOLIO / 2026',
     subPre: '我是 ',
@@ -44,6 +49,7 @@ const zh = {
 
 const en = {
   code: 'en',
+  docTitle: 'Jingluo Guo · Flutter / Mobile Developer',
   langLabel: '中',
   langAria: 'Switch to 中文',
   themeToLight: 'Switch to light mode',
@@ -51,6 +57,10 @@ const en = {
   menuOpen: 'Open menu',
   menuClose: 'Close menu',
   filterAria: 'Filter by tag',
+  brandAria: 'Back to home',
+  navAria: 'Main navigation',
+  mobileNavAria: 'Mobile navigation',
+  nav: { home: 'Home', contact: 'Contact', projects: 'Work', articles: 'Writing' },
   home: {
     eyebrow: 'PORTFOLIO / 2026',
     subPre: "I'm ",
@@ -104,6 +114,7 @@ export function useLocale() {
   const [locale, setLocale] = useState(detectLocale)
   useEffect(() => {
     document.documentElement.lang = locale === 'zh' ? 'zh-CN' : 'en'
+    document.title = DICTS[locale].docTitle
     try { localStorage.setItem('jingluo-locale', locale) } catch (e) { /* ignore */ }
   }, [locale])
   const toggle = () => setLocale((l) => (l === 'zh' ? 'en' : 'zh'))

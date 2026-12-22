@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { author, works, articles, skillGroups, coverOf, tagColor, tagName } from './data.js'
+import { author, works, articles, skillGroups, coverOf, tagColor, tagName, workDesc, articleName } from './data.js'
 import { useLocale } from './i18n.js'
 
 const BASE = import.meta.env.BASE_URL
@@ -7,10 +7,10 @@ const RAW_VERSION = import.meta.env.VITE_APP_VERSION || 'dev'
 const APP_VERSION = RAW_VERSION.startsWith('v') ? RAW_VERSION : `v${RAW_VERSION}`
 
 const TABS = [
-  { key: 'home', label: 'Home', num: '01' },
-  { key: 'contact', label: 'Contact', num: '02' },
-  { key: 'projects', label: 'Work', num: '03' },
-  { key: 'articles', label: 'Writing', num: '04' },
+  { key: 'home', num: '01' },
+  { key: 'contact', num: '02' },
+  { key: 'projects', num: '03' },
+  { key: 'articles', num: '04' },
 ]
 
 function useHashTab() {
@@ -75,19 +75,19 @@ function Header({ active, onChange, theme, onToggleTheme, t, onToggleLocale }) {
 
   return (
     <header className="site-header">
-      <button className="brand" onClick={() => go('home')} aria-label="回到首页">
+      <button className="brand" onClick={() => go('home')} aria-label={t.brandAria}>
         <img className="brand-avatar" src={`${BASE}avatar.jpg`} alt={author.name} />
         <span className="brand-name">{author.name}</span>
       </button>
       <div className="header-right">
-        <nav className="nav" aria-label="主导航">
-          {TABS.map((t) => (
+        <nav className="nav" aria-label={t.navAria}>
+          {TABS.map((tab) => (
             <button
-              key={t.key}
-              className={`nav-link ${t.key === active ? 'active' : ''}`}
-              onClick={() => go(t.key)}
+              key={tab.key}
+              className={`nav-link ${tab.key === active ? 'active' : ''}`}
+              onClick={() => go(tab.key)}
             >
-              {t.label}
+              {t.nav[tab.key]}
             </button>
           ))}
         </nav>
@@ -104,7 +104,7 @@ function Header({ active, onChange, theme, onToggleTheme, t, onToggleLocale }) {
       </div>
 
       <div className={`mobile-menu ${open ? 'open' : ''}`} aria-hidden={!open}>
-        <nav aria-label="移动端导航">
+        <nav aria-label={t.mobileNavAria}>
           {TABS.map((tab) => (
             <button
               key={tab.key}
@@ -113,7 +113,7 @@ function Header({ active, onChange, theme, onToggleTheme, t, onToggleLocale }) {
               tabIndex={open ? 0 : -1}
             >
               <span className="mobile-menu-num">{tab.num}</span>
-              <span className="mobile-menu-label">{tab.label}</span>
+              <span className="mobile-menu-label">{t.nav[tab.key]}</span>
               <span className="mobile-menu-arrow" aria-hidden>↗</span>
             </button>
           ))}
@@ -301,7 +301,7 @@ function ArticlesPage({ t }) {
         {shown.map((a) => (
           <a key={a.id} className="article-row" href={a.link} target="_blank" rel="noreferrer">
             <span className="article-dot" style={{ background: tagColor(a.tag) }} />
-            <span className="article-title">{a.name}</span>
+            <span className="article-title">{articleName(a, t.code)}</span>
             <span className="article-tag">{tagName(a.tag)}</span>
             <span className="article-date">{a.date}</span>
             <span className="article-arrow" aria-hidden>↗</span>
@@ -334,7 +334,7 @@ function ProjectsPage({ t }) {
                 <h3>{w.title}</h3>
                 <span className="work-version">{w.version}</span>
               </div>
-              <p className="work-desc">{w.description}</p>
+              <p className="work-desc">{workDesc(w, t.code)}</p>
               <div className="work-meta">
                 <span className="work-tags">{w.tags.map(tagName).join(' · ')}</span>
                 <span className="work-date">{w.releasedAt}</span>

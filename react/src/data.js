@@ -24,10 +24,12 @@ export function coverOf(work) {
 }
 
 // 文章 / 技术笔记。link 均为真实存在的地址，避免死链。
+// name 为中文，nameEn 为英文标题（缺失时回退 name）。
 export const articles = [
   {
     id: 0,
     name: 'iOS 蓝牙 4.0 开发基本使用',
+    nameEn: 'iOS Bluetooth 4.0: The Basics',
     link: 'https://giddy-land-a84.notion.site/iOS-4-0-d7b5b3becff343d587b47d126dd47639?pvs=4',
     tag: 'ios',
     date: '2023-09-26',
@@ -35,6 +37,7 @@ export const articles = [
   {
     id: 1,
     name: 'lively-mascot：纯 SVG 动效引擎的设计与实现',
+    nameEn: 'lively-mascot: Designing a Pure-SVG Animation Engine',
     link: 'https://github.com/jingluoguo/lively-mascot',
     tag: 'web',
     date: '2026-09-04',
@@ -42,6 +45,7 @@ export const articles = [
   {
     id: 2,
     name: 'cover_generator：一键生成应用商店封面图',
+    nameEn: 'cover_generator: One-click Store Screenshots',
     link: 'https://pub.dev/packages/cover_generator',
     tag: 'flutter',
     date: '2026-07-03',
@@ -49,6 +53,7 @@ export const articles = [
   {
     id: 3,
     name: 'staggered_reorderable：不规则瀑布流拖拽排序',
+    nameEn: 'staggered_reorderable: Drag-to-reorder Staggered Grid',
     link: 'https://pub.dev/packages/staggered_reorderable',
     tag: 'flutter',
     date: '2025-07-06',
@@ -56,11 +61,24 @@ export const articles = [
   {
     id: 4,
     name: '用 Tauri + React 打造跨平台桌面宠物',
+    nameEn: 'Building a Cross-platform Desktop Pet with Tauri + React',
     link: 'https://github.com/jingluoguo/desktop-mascot',
     tag: 'mac',
     date: '2026-09-07',
   },
 ]
+
+// 多语言内容取值：作品描述支持 descriptionEn / descriptionZh 字段，
+// 缺失时回退到 description（单一数据源 author.json）。
+export function workDesc(work, locale) {
+  if (locale === 'en' && work.descriptionEn) return work.descriptionEn
+  if (locale === 'zh' && work.descriptionZh) return work.descriptionZh
+  return work.description
+}
+
+export function articleName(article, locale) {
+  return locale === 'en' && article.nameEn ? article.nameEn : article.name
+}
 
 // 技能分组展示
 export const skillGroups = [

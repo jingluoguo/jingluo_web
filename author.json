@@ -78,7 +78,8 @@
       ],
       "status": true,
       "featured": true,
-      "releasedAt": "2026/08/18"
+      "releasedAt": "2026/08/18",
+      "descriptionEn": "Gather people and moments into a universe of your own."
     },
     {
       "id": "lively-mascot",
@@ -93,7 +94,8 @@
       ],
       "status": true,
       "featured": true,
-      "releasedAt": "2026/09/04"
+      "releasedAt": "2026/09/04",
+      "descriptionZh": "纯 SVG 驱动的通用动效吉祥物引擎 —— 状态情绪、多角色、零依赖、开箱即用。"
     },
     {
       "id": "desktop-mascot",
@@ -109,7 +111,8 @@
       ],
       "status": true,
       "featured": false,
-      "releasedAt": "2026/09/07"
+      "releasedAt": "2026/09/07",
+      "descriptionEn": "A lightweight interactive pet living on your desktop."
     },
     {
       "id": "cover_generator",
@@ -124,7 +127,8 @@
       ],
       "status": true,
       "featured": false,
-      "releasedAt": "2026/07/03"
+      "releasedAt": "2026/07/03",
+      "descriptionEn": "A Flutter package that generates app store screenshots (App Store, Play Store, etc.)."
     },
     {
       "id": "staggered_reorderable",
@@ -139,7 +143,8 @@
       ],
       "status": true,
       "featured": false,
-      "releasedAt": "2025/07/06"
+      "releasedAt": "2025/07/06",
+      "descriptionEn": "Drag-to-reorder for staggered grids."
     }
   ]
 }
