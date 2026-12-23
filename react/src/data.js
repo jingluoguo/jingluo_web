@@ -25,6 +25,7 @@ export function coverOf(work) {
 
 // 文章 / 技术笔记。link 均为真实存在的地址，避免死链。
 // name 为中文，nameEn 为英文标题（缺失时回退 name）。
+// 标签支持单标签 tag 或多标签 tags（数组），统一由 articleTags() 读取。
 export const articles = [
   {
     id: 0,
@@ -68,9 +69,16 @@ export const articles = [
   },
 ]
 
-// 从 CSDN 搬运的 40 篇技术文章正文（本地 Markdown，图片已本地化）
+// 从 CSDN 搬运的 96 篇技术文章正文（本地 Markdown，图片已本地化）
 import csdnData from './content/csdn.json'
+import coverMap from './content/covers.json'
 export const csdnArticles = csdnData
+
+// 文章封面：优先用正文首张可用图或对应作品封面，无封面时返回 null
+export function articleCover(article) {
+  const file = coverMap[article.id]
+  return file ? `${import.meta.env.BASE_URL}${file}` : null
+}
 
 // 多语言内容取值：作品描述支持 descriptionEn / descriptionZh 字段，
 // 缺失时回退到 description（单一数据源 author.json）。
@@ -102,4 +110,10 @@ export function tagColor(id) {
 
 export function tagName(id) {
   return tags.find((t) => t.id === id)?.name || id
+}
+
+// 兼容单标签 tag 与多标签 tags，始终返回标签 id 数组
+export function articleTags(article) {
+  if (Array.isArray(article?.tags) && article.tags.length) return article.tags
+  return article?.tag ? [article.tag] : []
 }

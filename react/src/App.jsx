@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { marked, Renderer } from 'marked'
-import { author, works, articles, csdnArticles, skillGroups, coverOf, tagColor, tagName, workDesc, articleName } from './data.js'
+import { author, works, articles, csdnArticles, skillGroups, coverOf, tagColor, tagName, workDesc, articleName, articleCover, articleTags, tags as tagDict } from './data.js'
 import { useLocale } from './i18n.js'
 
 const BASE = import.meta.env.BASE_URL
@@ -14,6 +14,7 @@ const TABS = [
   { key: 'articles', num: '04' },
 ]
 
+const TAG_ORDER = new Map(tagDict.map((tg, i) => [tg.id, i]))
 const CSDN_IDS = new Set(csdnArticles.map((a) => a.id))
 const CSDN_CHUNKS = import.meta.glob('./content/bodies/chunk-*.json')
 
@@ -317,11 +318,14 @@ function ArticlesPage({ onChange, t }) {
     ...articles.map((a) => ({ ...a, kind: 'featured' })),
     ...csdnArticles.map((a) => ({ ...a, kind: 'csdn' })),
   ], [])
-  const tags = useMemo(() => [...new Set(all.map((a) => a.tag))], [all])
+  const activeTags = useMemo(() => {
+    const set = new Set(all.flatMap(articleTags))
+    return [...set].sort((a, b) => (TAG_ORDER.get(a) ?? 999) - (TAG_ORDER.get(b) ?? 999))
+  }, [all])
   const q = query.trim().toLowerCase()
   const shown = all
     .filter((a) =>
-      (active === 'all' || a.tag === active) &&
+      (active === 'all' || articleTags(a).includes(active)) &&
       (!q || articleName(a, t.code).toLowerCase().includes(q))
     )
     .sort((a, b) => (sort === 'newest' ? -1 : 1) * String(a.date || '').localeCompare(String(b.date || '')))
@@ -349,7 +353,7 @@ function ArticlesPage({ onChange, t }) {
       <SectionTitle index="04" eyebrow={t.writing.eyebrow} title={t.writing.title} count={shown.length} countLabel={t.writing.countLabel} compact actions={controls} />
       <div className="article-toolbar">
         <div className="filter-scroll">
-          <FilterBar tags={tags} active={active} onChange={setActive} t={t} variant="line" />
+          <FilterBar tags={activeTags} active={active} onChange={setActive} t={t} variant="line" />
         </div>
       </div>
       {shown.length === 0 ? (
@@ -357,14 +361,34 @@ function ArticlesPage({ onChange, t }) {
       ) : (
         <div className="article-list">
           {shown.map((a) => {
+            const cover = articleCover(a)
+            const aTags = articleTags(a)
+            const tagLabel = aTags.map(tagName).join(' · ')
             const row = (
               <>
-                <span className="article-dot" style={{ background: tagColor(a.tag) }} />
-                <span className="article-title">
-                  {articleName(a, t.code)}
-                  {a.kind === 'featured' && <span className="article-badge">{t.writing.featured}</span>}
+                <span className={`article-thumb${cover ? ' has-cover' : ''}`}>
+                  {cover ? (
+                    <img src={cover} alt="" loading="lazy" decoding="async" />
+                  ) : (
+                    <span className="article-initial" aria-hidden>{articleName(a, t.code).trim().charAt(0)}</span>
+                  )}
+                  <span className="article-dots">
+                    {aTags.slice(0, 3).map((tg) => (
+                      <span key={tg} className="article-dot" style={{ background: tagColor(tg) }} />
+                    ))}
+                  </span>
                 </span>
-                <span className="article-tag">{tagName(a.tag)}</span>
+                <span className="article-title">
+                  <span className="article-title-line">
+                    {articleName(a, t.code)}
+                    {a.kind === 'featured' && <span className="article-badge">{t.writing.featured}</span>}
+                  </span>
+                  <span className="article-meta">
+                    {a.kind === 'featured' && <span className="article-badge article-badge-mobile">{t.writing.featured}</span>}
+                    {tagLabel}<span className="article-meta-sep">·</span>{a.date}
+                  </span>
+                </span>
+                <span className="article-tag" title={tagLabel}>{tagLabel}</span>
                 <span className="article-date">{a.date}</span>
                 <span className="article-arrow" aria-hidden>↗</span>
               </>
@@ -406,8 +430,12 @@ function ArticleDetailPage({ id, onChange, t }) {
           </a>
         </div>
         <div className="article-detail-meta">
-          <span className="article-dot" style={{ background: tagColor(item.tag) }} />
-          <span>{tagName(item.tag)}</span>
+          {articleTags(item).map((tg) => (
+            <span className="article-detail-tag" key={tg}>
+              <span className="article-dot" style={{ background: tagColor(tg) }} />
+              <span>{tagName(tg)}</span>
+            </span>
+          ))}
           <span>·</span>
           <span>{item.date}</span>
           <span>·</span>
