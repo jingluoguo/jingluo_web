@@ -61,6 +61,11 @@
       "id": "mac",
       "name": "Mac",
       "color": "#555555"
+    },
+    {
+      "id": "backend",
+      "name": "Backend",
+      "color": "#D97706"
     }
   ],
   "works": [

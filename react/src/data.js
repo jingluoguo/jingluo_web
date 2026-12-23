@@ -68,6 +68,10 @@ export const articles = [
   },
 ]
 
+// 从 CSDN 搬运的 40 篇技术文章正文（本地 Markdown，图片已本地化）
+import csdnData from './content/csdn.json'
+export const csdnArticles = csdnData
+
 // 多语言内容取值：作品描述支持 descriptionEn / descriptionZh 字段，
 // 缺失时回退到 description（单一数据源 author.json）。
 export function workDesc(work, locale) {
@@ -77,7 +81,8 @@ export function workDesc(work, locale) {
 }
 
 export function articleName(article, locale) {
-  return locale === 'en' && article.nameEn ? article.nameEn : article.name
+  if (locale === 'en' && article.nameEn) return article.nameEn
+  return article.name ?? article.title
 }
 
 // 技能分组展示

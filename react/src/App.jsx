@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { author, works, articles, skillGroups, coverOf, tagColor, tagName, workDesc, articleName } from './data.js'
+import { useEffect, useMemo, useState } from 'react'
+import { marked, Renderer } from 'marked'
+import { author, works, articles, csdnArticles, skillGroups, coverOf, tagColor, tagName, workDesc, articleName } from './data.js'
 import { useLocale } from './i18n.js'
 
 const BASE = import.meta.env.BASE_URL
@@ -13,9 +14,18 @@ const TABS = [
   { key: 'articles', num: '04' },
 ]
 
+const CSDN_IDS = new Set(csdnArticles.map((a) => a.id))
+const CSDN_CHUNKS = import.meta.glob('./content/bodies/chunk-*.json')
+
+function loadCsdnBody(id, chunk) {
+  const loader = CSDN_CHUNKS[`./content/bodies/chunk-${chunk}.json`]
+  return loader ? loader().then((m) => m.default[id] || '') : Promise.resolve('')
+}
+
 function useHashTab() {
   const read = () => {
-    const key = window.location.hash.replace('#', '')
+    const key = window.location.hash.replace(/^#\/?/, '')
+    if (key.startsWith('article/') && CSDN_IDS.has(key.slice(8))) return key
     return TABS.some((t) => t.key === key) ? key : 'home'
   }
   const [tab, setTab] = useState(read)
@@ -124,17 +134,18 @@ function Header({ active, onChange, theme, onToggleTheme, t, onToggleLocale }) {
 }
 
 /* ---------------- Shared ---------------- */
-function SectionTitle({ index, eyebrow, title, count, countLabel }) {
+function SectionTitle({ index, eyebrow, title, count, countLabel, compact, actions }) {
   return (
-    <div className="section-title">
+    <div className={`section-title${compact ? ' section-title-compact' : ''}`}>
       <span className="section-index">{index}</span>
-      <div>
+      <div className="section-title-main">
         <p className="eyebrow">
           {eyebrow}
           {count != null && <span className="section-count">· {String(count).padStart(2, '0')} {countLabel}</span>}
         </p>
         <h1 className="section-h1">{title}</h1>
       </div>
+      {actions && <div className="section-actions">{actions}</div>}
     </div>
   )
 }
@@ -263,9 +274,9 @@ function ContactPage({ t }) {
 }
 
 /* ---------------- Tag filter ---------------- */
-function FilterBar({ tags, active, onChange, t }) {
+function FilterBar({ tags, active, onChange, t, variant }) {
   return (
-    <div className="filter-bar" role="tablist" aria-label={t.filterAria}>
+    <div className={`filter-bar${variant === 'line' ? ' filter-bar-line' : ''}`} role="tablist" aria-label={t.filterAria}>
       <button
         role="tab"
         aria-selected={active === 'all'}
@@ -289,24 +300,133 @@ function FilterBar({ tags, active, onChange, t }) {
 }
 
 /* ---------------- Writing / Articles ---------------- */
-function ArticlesPage({ t }) {
+const escapeAttr = (s = '') => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+
+const mdRenderer = new Renderer()
+mdRenderer.link = function ({ href, tokens }) {
+  return `<a href="${escapeAttr(href)}" target="_blank" rel="noreferrer">${this.parser.parseInline(tokens)}</a>`
+}
+mdRenderer.image = ({ href, text }) =>
+  `<img src="${escapeAttr(href)}" alt="${escapeAttr(text)}" loading="lazy" referrerpolicy="no-referrer" />`
+
+function ArticlesPage({ onChange, t }) {
   const [active, setActive] = useState('all')
-  const tags = [...new Set(articles.map((a) => a.tag))]
-  const shown = active === 'all' ? articles : articles.filter((a) => a.tag === active)
+  const [query, setQuery] = useState('')
+  const [sort, setSort] = useState('newest')
+  const all = useMemo(() => [
+    ...articles.map((a) => ({ ...a, kind: 'featured' })),
+    ...csdnArticles.map((a) => ({ ...a, kind: 'csdn' })),
+  ], [])
+  const tags = useMemo(() => [...new Set(all.map((a) => a.tag))], [all])
+  const q = query.trim().toLowerCase()
+  const shown = all
+    .filter((a) =>
+      (active === 'all' || a.tag === active) &&
+      (!q || articleName(a, t.code).toLowerCase().includes(q))
+    )
+    .sort((a, b) => (sort === 'newest' ? -1 : 1) * String(a.date || '').localeCompare(String(b.date || '')))
+  const controls = (
+    <div className="article-controls">
+      <div className="article-sort">
+        <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label={t.writing.sortAria}>
+          <option value="newest">{t.writing.sortNewest}</option>
+          <option value="oldest">{t.writing.sortOldest}</option>
+        </select>
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </div>
+      <label className="article-search">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+          <circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" />
+        </svg>
+        <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t.writing.search} aria-label={t.writing.search} />
+      </label>
+    </div>
+  )
   return (
     <section className="page inner-page">
-      <SectionTitle index="04" eyebrow={t.writing.eyebrow} title={t.writing.title} count={shown.length} countLabel={t.writing.countLabel} />
-      <FilterBar tags={tags} active={active} onChange={setActive} t={t} />
-      <div className="article-list">
-        {shown.map((a) => (
-          <a key={a.id} className="article-row" href={a.link} target="_blank" rel="noreferrer">
-            <span className="article-dot" style={{ background: tagColor(a.tag) }} />
-            <span className="article-title">{articleName(a, t.code)}</span>
-            <span className="article-tag">{tagName(a.tag)}</span>
-            <span className="article-date">{a.date}</span>
-            <span className="article-arrow" aria-hidden>↗</span>
+      <SectionTitle index="04" eyebrow={t.writing.eyebrow} title={t.writing.title} count={shown.length} countLabel={t.writing.countLabel} compact actions={controls} />
+      <div className="article-toolbar">
+        <div className="filter-scroll">
+          <FilterBar tags={tags} active={active} onChange={setActive} t={t} variant="line" />
+        </div>
+      </div>
+      {shown.length === 0 ? (
+        <p className="article-empty">{t.writing.noResult}</p>
+      ) : (
+        <div className="article-list">
+          {shown.map((a) => {
+            const row = (
+              <>
+                <span className="article-dot" style={{ background: tagColor(a.tag) }} />
+                <span className="article-title">
+                  {articleName(a, t.code)}
+                  {a.kind === 'featured' && <span className="article-badge">{t.writing.featured}</span>}
+                </span>
+                <span className="article-tag">{tagName(a.tag)}</span>
+                <span className="article-date">{a.date}</span>
+                <span className="article-arrow" aria-hidden>↗</span>
+              </>
+            )
+            return a.kind === 'csdn' ? (
+              <button key={a.id} className="article-row" onClick={() => onChange(`article/${a.id}`)}>{row}</button>
+            ) : (
+              <a key={a.id} className="article-row" href={a.link} target="_blank" rel="noreferrer">{row}</a>
+            )
+          })}
+        </div>
+      )}
+    </section>
+  )
+}
+
+function ArticleDetailPage({ id, onChange, t }) {
+  const item = csdnArticles.find((a) => a.id === id)
+  const [markdown, setMarkdown] = useState(null)
+  useEffect(() => {
+    let alive = true
+    setMarkdown(null)
+    loadCsdnBody(id, item?.chunk ?? 0)
+      .then((md) => { if (alive) setMarkdown(md) })
+      .catch(() => { if (alive) setMarkdown('') })
+    return () => { alive = false }
+  }, [id])
+  const html = useMemo(() => (markdown ? marked.parse(markdown, { renderer: mdRenderer }) : ''), [markdown])
+  if (!item) return null
+  return (
+    <section className="page article-detail-page">
+      <div className="article-detail">
+        <div className="article-detail-top">
+          <button className="article-back" onClick={() => onChange('articles')}>
+            <span aria-hidden>←</span> {t.article.back}
+          </button>
+          <a className="article-original" href={item.url} target="_blank" rel="noreferrer">
+            {t.article.original} <span aria-hidden>↗</span>
           </a>
-        ))}
+        </div>
+        <div className="article-detail-meta">
+          <span className="article-dot" style={{ background: tagColor(item.tag) }} />
+          <span>{tagName(item.tag)}</span>
+          <span>·</span>
+          <span>{item.date}</span>
+          <span>·</span>
+          <span>{t.article.source}</span>
+        </div>
+        <h1 className="article-detail-title">{item.title}</h1>
+        {markdown === null ? (
+          <p className="article-empty">{t.article.loading}</p>
+        ) : (
+          <div className="article-prose" dangerouslySetInnerHTML={{ __html: html }} />
+        )}
+        <div className="article-detail-bottom">
+          <button className="article-back" onClick={() => onChange('articles')}>
+            <span aria-hidden>←</span> {t.article.back}
+          </button>
+          <a className="article-original" href={item.url} target="_blank" rel="noreferrer">
+            {t.article.original} <span aria-hidden>↗</span>
+          </a>
+        </div>
       </div>
     </section>
   )
@@ -398,12 +518,13 @@ export default function App() {
   const [tab, go] = useHashTab()
   const [theme, toggleTheme] = useTheme()
   const { locale, toggle: toggleLocale, t } = useLocale()
-  const Page = PAGES[tab]
+  const isDetail = tab.startsWith('article/')
+  const Page = isDetail ? ArticleDetailPage : PAGES[tab]
 
   return (
     <div className="app">
       <Header
-        active={tab}
+        active={isDetail ? 'articles' : tab}
         onChange={go}
         theme={theme}
         onToggleTheme={toggleTheme}
@@ -411,7 +532,7 @@ export default function App() {
         onToggleLocale={toggleLocale}
       />
       <main className="content" key={tab}>
-        <Page onChange={go} t={t} />
+        <Page onChange={go} t={t} id={isDetail ? tab.slice(8) : undefined} />
       </main>
       <footer className="site-footer">
         <span>© {new Date().getFullYear()} {author.name}</span>
