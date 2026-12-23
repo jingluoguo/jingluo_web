@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { marked, Renderer } from 'marked'
 import hljs from 'highlight.js/lib/common'
 import { author, works, articles, csdnArticles, skillGroups, coverOf, tagColor, tagName, workDesc, articleName, articleCover, articleTags, tags as tagDict } from './data.js'
@@ -222,11 +223,15 @@ function HomePage({ onChange, t }) {
           <p className="home-sub">{t.home.subLead}</p>
           <div className="home-actions">
             <button className="btn-primary" onClick={() => onChange('projects')}>
-              {t.home.btnWorks} <span aria-hidden>→</span>
+              {t.home.btnWorks} <span className="btn-arrow" aria-hidden>→</span>
             </button>
-            <button className="btn-ghost" onClick={() => onChange('contact')}>
-              {t.home.btnContact} <span aria-hidden>↗</span>
-            </button>
+            <a
+              className="btn-quiet"
+              href="#intro"
+              onClick={(e) => { e.preventDefault(); document.getElementById('intro')?.scrollIntoView({ behavior: 'smooth' }) }}
+            >
+              {t.home.aboutMore} <span className="btn-arrow-down" aria-hidden>↓</span>
+            </a>
           </div>
         </div>
         <HomeVisual />
@@ -336,6 +341,20 @@ mdRenderer.code = function ({ text, lang }) {
   return `<div class="code-block"><div class="code-head"><span class="code-lang">${escapeHtml(label)}</span><button type="button" class="code-copy" data-copy>复制</button></div><pre><code class="hljs">${highlighted}</code></pre></div>`
 }
 
+function ArticleCover({ src }) {
+  const [loaded, setLoaded] = useState(false)
+  return (
+    <img
+      className={loaded ? 'is-loaded' : ''}
+      src={src}
+      alt=""
+      loading="lazy"
+      decoding="async"
+      onLoad={() => setLoaded(true)}
+    />
+  )
+}
+
 function ArticlesPage({ onChange, t }) {
   const [active, setActive] = useState('all')
   const [query, setQuery] = useState('')
@@ -394,7 +413,7 @@ function ArticlesPage({ onChange, t }) {
               <>
                 <span className={`article-thumb${cover ? ' has-cover' : ''}`}>
                   {cover ? (
-                    <img src={cover} alt="" loading="lazy" decoding="async" />
+                    <ArticleCover src={cover} />
                   ) : (
                     <span className="article-initial" aria-hidden>{articleName(a, t.code).trim().charAt(0)}</span>
                   )}
@@ -440,6 +459,7 @@ function ArticleDetailPage({ id, onChange, t }) {
     let alive = true
     setMarkdown(null)
     setLightbox(null)
+    window.scrollTo({ top: 0 })
     loadCsdnBody(id, item?.chunk ?? 0)
       .then((md) => { if (alive) setMarkdown(md) })
       .catch(() => { if (alive) setMarkdown('') })
@@ -471,6 +491,13 @@ function ArticleDetailPage({ id, onChange, t }) {
     if (img) setLightbox({ src: img.currentSrc || img.src, alt: img.alt || '' })
   }
   if (!item) return null
+  const curTags = articleTags(item)
+  const related = csdnArticles
+    .filter((a) => a.id !== item.id)
+    .map((a) => ({ a, score: articleTags(a).filter((tg) => curTags.includes(tg)).length }))
+    .sort((x, y) => y.score - x.score || String(y.a.date || '').localeCompare(String(x.a.date || '')))
+    .slice(0, 2)
+    .map((x) => x.a)
   return (
     <section className="page article-detail-page">
       <div className="article-detail">
@@ -496,24 +523,48 @@ function ArticleDetailPage({ id, onChange, t }) {
         </div>
         <h1 className="article-detail-title">{item.title}</h1>
         {markdown === null ? (
-          <p className="article-empty">{t.article.loading}</p>
+          <div className="article-loading" role="status">
+            <span className="spinner" aria-hidden />
+            <span>{t.article.loading}</span>
+          </div>
         ) : (
           <div className="article-prose" ref={proseRef} onClick={onProseClick} dangerouslySetInnerHTML={{ __html: html }} />
         )}
-        <div className="article-detail-bottom">
-          <button className="article-back" onClick={() => onChange('articles')}>
-            <span aria-hidden>←</span> {t.article.back}
-          </button>
-          <a className="article-original" href={item.url} target="_blank" rel="noreferrer">
-            {t.article.original} <span aria-hidden>↗</span>
-          </a>
-        </div>
+        {related.length > 0 && (
+          <div className="article-related">
+            <h2 className="article-related-title">{t.article.related}</h2>
+            <div className="article-related-grid">
+              {related.map((a) => {
+                const aTags = articleTags(a)
+                return (
+                  <button key={a.id} className="article-related-card" onClick={() => onChange(`article/${a.id}`)}>
+                    <span className="cr-meta">
+                      <span className="cr-meta-left">
+                        <span className="cr-dots">
+                          {aTags.slice(0, 3).map((tg) => (
+                            <span key={tg} className="article-dot" style={{ background: tagColor(tg) }} />
+                          ))}
+                        </span>
+                        <span className="cr-tag">{aTags.map(tagName).join(' · ')}</span>
+                        <span className="cr-sep" aria-hidden>·</span>
+                        <span>{a.date}</span>
+                      </span>
+                      <span className="cr-arrow" aria-hidden>↗</span>
+                    </span>
+                    <span className="cr-title">{a.title}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </div>
-      {lightbox && (
+      {lightbox && createPortal(
         <div className="lightbox" role="dialog" aria-modal="true" aria-label={t.article.closePreview} onClick={() => setLightbox(null)}>
           <button className="lightbox-close" type="button" aria-label={t.article.closePreview} onClick={() => setLightbox(null)}>×</button>
           <img className="lightbox-img" src={lightbox.src} alt={lightbox.alt} onClick={(e) => e.stopPropagation()} />
-        </div>
+        </div>,
+        document.body
       )}
     </section>
   )
@@ -543,7 +594,14 @@ function ProjectsPage({ t }) {
               </div>
               <p className="work-desc">{workDesc(w, t.code)}</p>
               <div className="work-meta">
-                <span className="work-tags">{w.tags.map(tagName).join(' · ')}</span>
+                <span className="work-tags">
+                  {w.tags.map((tg) => (
+                    <span className="work-tag" key={tg}>
+                      <span className="work-tag-dot" style={{ background: tagColor(tg) }} />
+                      {tagName(tg)}
+                    </span>
+                  ))}
+                </span>
                 <span className="work-date">{w.releasedAt}</span>
               </div>
             </div>

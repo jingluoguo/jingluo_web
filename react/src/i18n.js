@@ -22,7 +22,7 @@ const zh = {
     ],
     subLead: '从手机到桌面，做独立 App，也做开源工具。',
     btnWorks: '查看作品',
-    btnContact: '联系我',
+    aboutMore: '关于我',
   },
   about: {
     eyebrow: '关于我',
@@ -57,6 +57,7 @@ const zh = {
     original: '查看 CSDN 原文',
     source: '转载自 CSDN',
     loading: '正在加载文章…',
+    related: '相关阅读',
     copy: '复制',
     copied: '已复制',
     closePreview: '关闭图片预览',
@@ -85,7 +86,7 @@ const en = {
     ],
     subLead: 'From phone to desktop — apps & open-source tools.',
     btnWorks: 'View Work',
-    btnContact: 'Get in Touch',
+    aboutMore: 'About me',
   },
   about: {
     eyebrow: 'ABOUT ME',
@@ -120,6 +121,7 @@ const en = {
     original: 'View original on CSDN',
     source: 'Originally published on CSDN',
     loading: 'Loading article…',
+    related: 'Related reading',
     copy: 'Copy',
     copied: 'Copied',
     closePreview: 'Close image preview',
