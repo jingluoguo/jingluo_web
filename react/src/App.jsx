@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { marked, Renderer } from 'marked'
+import hljs from 'highlight.js/lib/common'
 import { author, works, articles, csdnArticles, skillGroups, coverOf, tagColor, tagName, workDesc, articleName, articleCover, articleTags, tags as tagDict } from './data.js'
 import { useLocale } from './i18n.js'
 
@@ -302,6 +303,21 @@ function FilterBar({ tags, active, onChange, t, variant }) {
 
 /* ---------------- Writing / Articles ---------------- */
 const escapeAttr = (s = '') => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
+const escapeHtml = (s = '') => escapeAttr(s).replace(/>/g, '&gt;')
+
+const LANG_ALIAS = {
+  js: 'javascript', ts: 'typescript', 'object-c': 'objectivec', 'objective-c': 'objectivec',
+  objc: 'objectivec', shell: 'bash', 'c++': 'cpp', html: 'xml', vue: 'xml', htm: 'xml',
+  plaintext: 'plaintext', text: 'plaintext', txt: 'plaintext', py: 'python', sh: 'bash',
+}
+const LANG_LABEL = {
+  javascript: 'JavaScript', typescript: 'TypeScript', python: 'Python', java: 'Java',
+  dart: 'Dart', swift: 'Swift', bash: 'Shell', xml: 'HTML / XML', css: 'CSS', json: 'JSON',
+  go: 'Go', sql: 'SQL', objectivec: 'Objective-C', cpp: 'C++', c: 'C', php: 'PHP',
+  kotlin: 'Kotlin', ruby: 'Ruby', rust: 'Rust', yaml: 'YAML', markdown: 'Markdown',
+  plaintext: 'Text', powershell: 'PowerShell', groovy: 'Groovy', scala: 'Scala',
+  ini: 'INI', dockerfile: 'Dockerfile', lua: 'Lua', graphql: 'GraphQL',
+}
 
 const mdRenderer = new Renderer()
 mdRenderer.link = function ({ href, tokens }) {
@@ -309,6 +325,16 @@ mdRenderer.link = function ({ href, tokens }) {
 }
 mdRenderer.image = ({ href, text }) =>
   `<img src="${escapeAttr(href)}" alt="${escapeAttr(text)}" loading="lazy" referrerpolicy="no-referrer" />`
+mdRenderer.code = function ({ text, lang }) {
+  const raw = (lang || '').trim().toLowerCase().split(/\s+/)[0]
+  const key = LANG_ALIAS[raw] || raw
+  const code = String(text ?? '').replace(/\n$/, '')
+  const highlighted = key && hljs.getLanguage(key)
+    ? hljs.highlight(code, { language: key }).value
+    : escapeHtml(code)
+  const label = LANG_LABEL[key] || (raw ? raw.toUpperCase() : 'CODE')
+  return `<div class="code-block"><div class="code-head"><span class="code-lang">${escapeHtml(label)}</span><button type="button" class="code-copy" data-copy>复制</button></div><pre><code class="hljs">${highlighted}</code></pre></div>`
+}
 
 function ArticlesPage({ onChange, t }) {
   const [active, setActive] = useState('all')
@@ -408,15 +434,42 @@ function ArticlesPage({ onChange, t }) {
 function ArticleDetailPage({ id, onChange, t }) {
   const item = csdnArticles.find((a) => a.id === id)
   const [markdown, setMarkdown] = useState(null)
+  const [lightbox, setLightbox] = useState(null)
+  const proseRef = useRef(null)
   useEffect(() => {
     let alive = true
     setMarkdown(null)
+    setLightbox(null)
     loadCsdnBody(id, item?.chunk ?? 0)
       .then((md) => { if (alive) setMarkdown(md) })
       .catch(() => { if (alive) setMarkdown('') })
     return () => { alive = false }
   }, [id])
+  useEffect(() => {
+    if (!lightbox) return
+    const onKey = (e) => { if (e.key === 'Escape') setLightbox(null) }
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    window.addEventListener('keydown', onKey)
+    return () => { document.body.style.overflow = prev; window.removeEventListener('keydown', onKey) }
+  }, [lightbox])
   const html = useMemo(() => (markdown ? marked.parse(markdown, { renderer: mdRenderer }) : ''), [markdown])
+  useEffect(() => {
+    proseRef.current?.querySelectorAll('.code-copy').forEach((btn) => { btn.textContent = t.article.copy })
+  }, [html, t.article.copy])
+  const onProseClick = (e) => {
+    const copyBtn = e.target.closest('.code-copy')
+    if (copyBtn) {
+      const code = copyBtn.closest('.code-block')?.querySelector('pre code')?.textContent || ''
+      navigator.clipboard?.writeText(code).then(() => {
+        copyBtn.textContent = t.article.copied
+        setTimeout(() => { copyBtn.textContent = t.article.copy }, 1500)
+      }).catch(() => {})
+      return
+    }
+    const img = e.target.closest('.article-prose img')
+    if (img) setLightbox({ src: img.currentSrc || img.src, alt: img.alt || '' })
+  }
   if (!item) return null
   return (
     <section className="page article-detail-page">
@@ -445,7 +498,7 @@ function ArticleDetailPage({ id, onChange, t }) {
         {markdown === null ? (
           <p className="article-empty">{t.article.loading}</p>
         ) : (
-          <div className="article-prose" dangerouslySetInnerHTML={{ __html: html }} />
+          <div className="article-prose" ref={proseRef} onClick={onProseClick} dangerouslySetInnerHTML={{ __html: html }} />
         )}
         <div className="article-detail-bottom">
           <button className="article-back" onClick={() => onChange('articles')}>
@@ -456,6 +509,12 @@ function ArticleDetailPage({ id, onChange, t }) {
           </a>
         </div>
       </div>
+      {lightbox && (
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label={t.article.closePreview} onClick={() => setLightbox(null)}>
+          <button className="lightbox-close" type="button" aria-label={t.article.closePreview} onClick={() => setLightbox(null)}>×</button>
+          <img className="lightbox-img" src={lightbox.src} alt={lightbox.alt} onClick={(e) => e.stopPropagation()} />
+        </div>
+      )}
     </section>
   )
 }

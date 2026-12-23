@@ -57,6 +57,9 @@ const zh = {
     original: '查看 CSDN 原文',
     source: '转载自 CSDN',
     loading: '正在加载文章…',
+    copy: '复制',
+    copied: '已复制',
+    closePreview: '关闭图片预览',
   },
   footer: { backTop: '回到顶部' },
 }
@@ -117,6 +120,9 @@ const en = {
     original: 'View original on CSDN',
     source: 'Originally published on CSDN',
     loading: 'Loading article…',
+    copy: 'Copy',
+    copied: 'Copied',
+    closePreview: 'Close image preview',
   },
   footer: { backTop: 'Back to top' },
 }
